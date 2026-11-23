@@ -13,3 +13,4 @@ plugins {
 }
 
 include(":annotations")
+include(":ir")

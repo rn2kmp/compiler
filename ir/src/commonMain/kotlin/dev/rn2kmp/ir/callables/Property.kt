@@ -1,0 +1,15 @@
+package dev.rn2kmp.ir.callables
+
+import dev.rn2kmp.ir.declarations.DeclarationIdentity
+import dev.rn2kmp.ir.types.Type
+
+data class Property(
+    val identity: DeclarationIdentity,
+    val exportedName: String,
+    val owner: CallableOwner,
+    val extensionReceiver: Type?,
+    val type: Type,
+    val isMutable: Boolean,
+    val hasGetter: Boolean,
+    val hasSetter: Boolean,
+)
