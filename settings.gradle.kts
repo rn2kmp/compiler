@@ -14,3 +14,4 @@ plugins {
 
 include(":annotations")
 include(":ir")
+include(":frontend-ksp")

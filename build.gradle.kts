@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.multiplatform) apply false
+    alias(libs.plugins.jvm) apply false
     alias(libs.plugins.maven) apply false
     alias(libs.plugins.kover)
     alias(libs.plugins.dokka)
@@ -24,6 +25,10 @@ allprojects {
 
 dependencies {
     dokka(projects.annotations)
+    dokka(projects.ir)
+    dokka(projects.frontendKsp)
 
     kover(projects.annotations)
+    kover(projects.ir)
+    kover(projects.frontendKsp)
 }

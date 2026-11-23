@@ -2,7 +2,9 @@ package dev.rn2kmp.ir.callables
 
 import dev.rn2kmp.ir.declarations.DeclarationIdentity
 import dev.rn2kmp.ir.types.Type
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class Property(
     val identity: DeclarationIdentity,
     val exportedName: String,

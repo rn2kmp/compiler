@@ -1,5 +1,8 @@
 package dev.rn2kmp.ir.types
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 enum class KotlinTypeKind {
     CLASS,
     DATA_CLASS,

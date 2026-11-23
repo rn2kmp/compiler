@@ -72,7 +72,7 @@ kotlin {
         }
         val commonMain by getting {
             dependencies {
-
+                api(libs.kotlinx.serialization.json)
             }
         }
         val jvmTest by getting {
