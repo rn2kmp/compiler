@@ -40,11 +40,24 @@ mavenPublishing {
 }
 
 kotlin {
-    // Native targets
+    // Tiers are in accordance with <https://kotlinlang.org/docs/native-target-support.html>
+    // Tier 1
     macosArm64()
+    iosSimulatorArm64()
+
+    // Tier 2
     linuxX64()
     linuxArm64()
+    watchosSimulatorArm64()
+    watchosArm32()
+    watchosArm64()
+    tvosSimulatorArm64()
+    tvosArm64()
+    iosArm64()
+
+    // Tier 3
     mingwX64()
+    watchosDeviceArm64()
 
     // jvm & js
     jvmToolchain(21)
@@ -72,7 +85,7 @@ kotlin {
         }
         val commonMain by getting {
             dependencies {
-                
+
             }
         }
         val jvmTest by getting {
