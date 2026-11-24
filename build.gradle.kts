@@ -27,8 +27,10 @@ dependencies {
     dokka(projects.annotations)
     dokka(projects.ir)
     dokka(projects.frontendKsp)
+    dokka(projects.backendTypescript)
 
     kover(projects.annotations)
     kover(projects.ir)
     kover(projects.frontendKsp)
+    kover(projects.backendTypescript)
 }

@@ -15,3 +15,4 @@ plugins {
 include(":annotations")
 include(":ir")
 include(":frontend-ksp")
+include(":backend-typescript")
