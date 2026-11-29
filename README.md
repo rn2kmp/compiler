@@ -54,6 +54,7 @@ For a KMP project exposing a `sayHello` function and a `GreetingView` composable
 
 ```
 package/
+├── .gitignore                        ignores the whole folder: it is regenerated, never committed
 ├── package.json                      codegenConfig, dependency on the KMP pod package
 ├── react-native-kmp.podspec
 ├── src/
@@ -66,6 +67,10 @@ package/
 │   └── src/main/java/…/              NativeKmpModule.kt, NativeKmpPackage.kt, GreetingViewManager.kt
 └── ios/                              RCTNativeKmp.mm, RCTGreetingViewView.mm, conversions
 ```
+
+Paths from the package to the KMP project are relative, so the package can be written anywhere. In practice it has
+to be inside the React Native app, as explained in the
+[Gradle plugin README](https://github.com/rn2kmp/gradle-plugin#where-the-package-is-generated).
 
 The KMP project gets a `GreetingViewHost` in androidMain (a `ComposeView`) and in iosMain (a
 `ComposeUIViewController`). React Native sets the props on the host, and the host recomposes the composable.

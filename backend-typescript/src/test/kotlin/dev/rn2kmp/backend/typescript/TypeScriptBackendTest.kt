@@ -42,7 +42,8 @@ class TypeScriptBackendTest {
                 "src/GreetingViewNativeComponent.ts",
                 "src/types.ts",
                 "src/index.ts",
-                "package.json"
+                "package.json",
+                ".gitignore",
             ),
             files.keys,
         )
