@@ -1,0 +1,82 @@
+package dev.rn2kmp.backend.ios
+
+import dev.rn2kmp.ir.backends.BackendConfiguration
+import dev.rn2kmp.ir.backends.FileDestination
+import dev.rn2kmp.ir.registry.Registry
+import kotlinx.serialization.json.Json
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertContains
+import kotlin.test.assertEquals
+
+class IosBackendTest {
+    private val registry = Json.decodeFromString<Registry>(
+        javaClass.getResource("/sample-registry.json")!!.readText()
+    )
+
+    private val configuration = IosBackendConfiguration(
+        common = BackendConfiguration(
+            packageName = "react-native-kmp",
+            packageVersion = "1.0.0",
+            moduleName = "NativeKmp",
+            codegenName = "ReactNativeKmpSpec",
+            androidNamespace = "me.nathanfallet.reactnativekmp",
+            sharedPackageName = "react-native-kmp-shared",
+            kmpProjectDirectory = "../../..",
+        ),
+        frameworkName = "Shared",
+        podName = "shared",
+    )
+
+    private val files = IosBackend().generate(registry, configuration).associateBy { it.destination to it.relativePath }
+
+    init {
+        // Kept on disk so the output can be compiled against the Kotlin/Native framework and React Native.
+        val output = File("build/test-output")
+        output.deleteRecursively()
+        files.values.forEach {
+            File(output, "${it.destination.name}/${it.relativePath}").apply { parentFile.mkdirs() }
+                .writeText(it.content)
+        }
+    }
+
+    private fun content(destination: FileDestination, path: String) = files.getValue(destination to path).content
+
+    @Test
+    fun `generates the pod, module, views and hosts`() {
+        assertEquals(
+            setOf(
+                FileDestination.REACT_NATIVE_PACKAGE to "react-native-kmp.podspec",
+                FileDestination.REACT_NATIVE_PACKAGE to "ios/Rn2KmpConversions.h",
+                FileDestination.REACT_NATIVE_PACKAGE to "ios/RCTNativeKmp.h",
+                FileDestination.REACT_NATIVE_PACKAGE to "ios/RCTNativeKmp.mm",
+                FileDestination.REACT_NATIVE_PACKAGE to "ios/RCTGreetingViewView.h",
+                FileDestination.REACT_NATIVE_PACKAGE to "ios/RCTGreetingViewView.mm",
+                FileDestination.KMP_IOS_MAIN to "sample/GreetingViewHost.kt",
+                FileDestination.KMP_IOS_MAIN to "dev/rn2kmp/generated/Rn2KmpRuntime.kt",
+                FileDestination.KMP_PROJECT to "package.json",
+            ),
+            files.keys,
+        )
+    }
+
+    @Test
+    fun `calls the Kotlin Objective-C export`() {
+        val module = content(FileDestination.REACT_NATIVE_PACKAGE, "ios/RCTNativeKmp.mm")
+        assertContains(module, "- (NSString *)sayHello:(NSString *)arg0")
+        assertContains(module, "[SharedGreeting_utilKt sayHelloTo:((NSString *)js0)]")
+        assertContains(module, "completionHandler:^(SharedUser * _Nullable result, NSError * _Nullable error)")
+        assertContains(module, "[SharedGreeting_utilKt shout:((NSString *)js0) times:[(NSNumber *)js1 intValue]]")
+        assertContains(module, "[SharedCounterCompanion.shared make]")
+        assertContains(module, "[SharedRn2KmpHandles.shared removeHandle:(NSString *)js0]")
+    }
+
+    @Test
+    fun `depends on the KMP pod`() {
+        assertContains(
+            content(FileDestination.REACT_NATIVE_PACKAGE, "react-native-kmp.podspec"),
+            "s.dependency \"shared\""
+        )
+        assertContains(content(FileDestination.KMP_PROJECT, "package.json"), "\"name\": \"react-native-kmp-shared\"")
+    }
+}

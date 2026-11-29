@@ -14,4 +14,6 @@ data class Property(
     val isMutable: Boolean,
     val hasGetter: Boolean,
     val hasSetter: Boolean,
+    /** Name of the Kotlin source file declaring a top-level property, without the `.kt` extension. */
+    val sourceFileName: String? = null,
 )

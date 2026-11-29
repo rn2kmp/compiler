@@ -1,0 +1,1439 @@
+{
+  "functions": [
+    {
+      "callable": {
+        "identity": {
+          "id": "function:sample.fetchUser:234e1a780bcd679e16fd5bd95355557e86ec5dc6f9fdae96185639670ef9fcb7",
+          "packageName": "sample",
+          "kotlinName": "fetchUser",
+          "qualifiedName": "sample.fetchUser"
+        },
+        "exportedName": "fetchUser",
+        "owner": {
+          "type": "dev.rn2kmp.ir.callables.CallableOwner.TopLevel"
+        },
+        "extensionReceiver": null,
+        "parameters": [
+          {
+            "kotlinName": "id",
+            "exportedName": "id",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Primitive",
+              "kind": "LONG"
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          },
+          {
+            "kotlinName": "fallback",
+            "exportedName": "fallback",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Nullable",
+              "inner": {
+                "type": "dev.rn2kmp.ir.types.Type.Declared",
+                "declarationId": "type:sample.User"
+              }
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          }
+        ],
+        "returnType": {
+          "type": "dev.rn2kmp.ir.types.Type.Declared",
+          "declarationId": "type:sample.User"
+        },
+        "isSuspend": true,
+        "typeParameters": [],
+        "sourceFileName": "Greeting.util"
+      }
+    },
+    {
+      "callable": {
+        "identity": {
+          "id": "function:sample.modeOf:18ec75dd4b6762978ace45ad212324e059cd309cbe89e507d3ddeaf07a337f8f",
+          "packageName": "sample",
+          "kotlinName": "modeOf",
+          "qualifiedName": "sample.modeOf"
+        },
+        "exportedName": "modeOf",
+        "owner": {
+          "type": "dev.rn2kmp.ir.callables.CallableOwner.TopLevel"
+        },
+        "extensionReceiver": null,
+        "parameters": [
+          {
+            "kotlinName": "mode",
+            "exportedName": "mode",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Nullable",
+              "inner": {
+                "type": "dev.rn2kmp.ir.types.Type.Declared",
+                "declarationId": "type:sample.Mode"
+              }
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          },
+          {
+            "kotlinName": "chars",
+            "exportedName": "chars",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Primitive",
+              "kind": "CHAR"
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          },
+          {
+            "kotlinName": "flags",
+            "exportedName": "flags",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Collection",
+              "kind": "SET",
+              "arguments": [
+                {
+                  "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                  "kind": "BOOLEAN"
+                }
+              ]
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          }
+        ],
+        "returnType": {
+          "type": "dev.rn2kmp.ir.types.Type.Declared",
+          "declarationId": "type:sample.Mode"
+        },
+        "isSuspend": false,
+        "typeParameters": [],
+        "sourceFileName": "Greeting.util"
+      }
+    },
+    {
+      "callable": {
+        "identity": {
+          "id": "function:sample.ping:85e6322670b75bf85c41c2cc6f31a357ffe524502a824aa241768ef5aa0b4e33",
+          "packageName": "sample",
+          "kotlinName": "ping",
+          "qualifiedName": "sample.ping"
+        },
+        "exportedName": "ping",
+        "owner": {
+          "type": "dev.rn2kmp.ir.callables.CallableOwner.TopLevel"
+        },
+        "extensionReceiver": null,
+        "parameters": [],
+        "returnType": {
+          "type": "dev.rn2kmp.ir.types.Type.Unit"
+        },
+        "isSuspend": true,
+        "typeParameters": [],
+        "sourceFileName": "Greeting.util"
+      }
+    },
+    {
+      "callable": {
+        "identity": {
+          "id": "function:sample.reset:42c0da0418ba6b662c7bc85f61d49d760fd14977194c6a787a2e5bc24359cd80",
+          "packageName": "sample",
+          "kotlinName": "reset",
+          "qualifiedName": "sample.reset"
+        },
+        "exportedName": "reset",
+        "owner": {
+          "type": "dev.rn2kmp.ir.callables.CallableOwner.TopLevel"
+        },
+        "extensionReceiver": null,
+        "parameters": [],
+        "returnType": {
+          "type": "dev.rn2kmp.ir.types.Type.Unit"
+        },
+        "isSuspend": false,
+        "typeParameters": [],
+        "sourceFileName": "Greeting.util"
+      }
+    },
+    {
+      "callable": {
+        "identity": {
+          "id": "function:sample.sayHello:6ce1b5490a3141e07240921d2bf4b9d6c6626681633896b278b0e6d347a63472",
+          "packageName": "sample",
+          "kotlinName": "sayHello",
+          "qualifiedName": "sample.sayHello"
+        },
+        "exportedName": "sayHello",
+        "owner": {
+          "type": "dev.rn2kmp.ir.callables.CallableOwner.TopLevel"
+        },
+        "extensionReceiver": null,
+        "parameters": [
+          {
+            "kotlinName": "to",
+            "exportedName": "to",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Primitive",
+              "kind": "STRING"
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          }
+        ],
+        "returnType": {
+          "type": "dev.rn2kmp.ir.types.Type.Primitive",
+          "kind": "STRING"
+        },
+        "isSuspend": false,
+        "typeParameters": [],
+        "sourceFileName": "Greeting.util"
+      }
+    },
+    {
+      "callable": {
+        "identity": {
+          "id": "function:sample.shout:492beeb63d858477e13d8954378b129dfe8c132933e1766427b0e1f6770efad3",
+          "packageName": "sample",
+          "kotlinName": "shout",
+          "qualifiedName": "sample.shout"
+        },
+        "exportedName": "shout",
+        "owner": {
+          "type": "dev.rn2kmp.ir.callables.CallableOwner.TopLevel"
+        },
+        "extensionReceiver": {
+          "type": "dev.rn2kmp.ir.types.Type.Primitive",
+          "kind": "STRING"
+        },
+        "parameters": [
+          {
+            "kotlinName": "times",
+            "exportedName": "times",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Primitive",
+              "kind": "INT"
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          }
+        ],
+        "returnType": {
+          "type": "dev.rn2kmp.ir.types.Type.Primitive",
+          "kind": "STRING"
+        },
+        "isSuspend": false,
+        "typeParameters": [],
+        "sourceFileName": "Greeting.util"
+      }
+    },
+    {
+      "callable": {
+        "identity": {
+          "id": "function:sample.sum:bd084b191f22fc9f0a44685a8a6d0b0b0b8bf6cf8fca7935e764e95c5d8e2bd4",
+          "packageName": "sample",
+          "kotlinName": "sum",
+          "qualifiedName": "sample.sum"
+        },
+        "exportedName": "sum",
+        "owner": {
+          "type": "dev.rn2kmp.ir.callables.CallableOwner.TopLevel"
+        },
+        "extensionReceiver": null,
+        "parameters": [
+          {
+            "kotlinName": "values",
+            "exportedName": "values",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Primitive",
+              "kind": "INT"
+            },
+            "hasDefaultValue": false,
+            "isVararg": true
+          }
+        ],
+        "returnType": {
+          "type": "dev.rn2kmp.ir.types.Type.Primitive",
+          "kind": "INT"
+        },
+        "isSuspend": false,
+        "typeParameters": [],
+        "sourceFileName": "Greeting.util"
+      }
+    },
+    {
+      "callable": {
+        "identity": {
+          "id": "function:sample.withCallbacks:ac3b5b55e742beda39f5dc6a39537eb34a39c90d495189989b8807f861cdaaaf",
+          "packageName": "sample",
+          "kotlinName": "withCallbacks",
+          "qualifiedName": "sample.withCallbacks"
+        },
+        "exportedName": "withCallbacks",
+        "owner": {
+          "type": "dev.rn2kmp.ir.callables.CallableOwner.TopLevel"
+        },
+        "extensionReceiver": null,
+        "parameters": [
+          {
+            "kotlinName": "onValue",
+            "exportedName": "onValue",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Function",
+              "receiver": null,
+              "parameters": [
+                {
+                  "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                  "kind": "INT"
+                }
+              ],
+              "returnType": {
+                "type": "dev.rn2kmp.ir.types.Type.Unit"
+              },
+              "isSuspend": false,
+              "isComposable": false,
+              "parameterNames": [
+                "count"
+              ]
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          },
+          {
+            "kotlinName": "onUser",
+            "exportedName": "onUser",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Nullable",
+              "inner": {
+                "type": "dev.rn2kmp.ir.types.Type.Function",
+                "receiver": null,
+                "parameters": [
+                  {
+                    "type": "dev.rn2kmp.ir.types.Type.Nullable",
+                    "inner": {
+                      "type": "dev.rn2kmp.ir.types.Type.Declared",
+                      "declarationId": "type:sample.User"
+                    }
+                  },
+                  {
+                    "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                    "kind": "STRING"
+                  }
+                ],
+                "returnType": {
+                  "type": "dev.rn2kmp.ir.types.Type.Unit"
+                },
+                "isSuspend": false,
+                "isComposable": false
+              }
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          },
+          {
+            "kotlinName": "onDone",
+            "exportedName": "onDone",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Function",
+              "receiver": null,
+              "parameters": [],
+              "returnType": {
+                "type": "dev.rn2kmp.ir.types.Type.Unit"
+              },
+              "isSuspend": false,
+              "isComposable": false
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          }
+        ],
+        "returnType": {
+          "type": "dev.rn2kmp.ir.types.Type.Unit"
+        },
+        "isSuspend": false,
+        "typeParameters": [],
+        "sourceFileName": "Greeting.util"
+      }
+    }
+  ],
+  "components": [
+    {
+      "callable": {
+        "identity": {
+          "id": "function:sample.GreetingView:d1e755f4ca2436055ee1108a4098996f865655e6e86796968f262e36e9cfc757",
+          "packageName": "sample",
+          "kotlinName": "GreetingView",
+          "qualifiedName": "sample.GreetingView"
+        },
+        "exportedName": "GreetingView",
+        "owner": {
+          "type": "dev.rn2kmp.ir.callables.CallableOwner.TopLevel"
+        },
+        "extensionReceiver": null,
+        "parameters": [
+          {
+            "kotlinName": "greeting",
+            "exportedName": "greeting",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Primitive",
+              "kind": "STRING"
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          },
+          {
+            "kotlinName": "count",
+            "exportedName": "count",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Primitive",
+              "kind": "INT"
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          },
+          {
+            "kotlinName": "ratio",
+            "exportedName": "ratio",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Primitive",
+              "kind": "FLOAT"
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          },
+          {
+            "kotlinName": "mode",
+            "exportedName": "mode",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Declared",
+              "declarationId": "type:sample.Mode"
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          },
+          {
+            "kotlinName": "user",
+            "exportedName": "user",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Nullable",
+              "inner": {
+                "type": "dev.rn2kmp.ir.types.Type.Declared",
+                "declarationId": "type:sample.User"
+              }
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          },
+          {
+            "kotlinName": "tags",
+            "exportedName": "tags",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Collection",
+              "kind": "LIST",
+              "arguments": [
+                {
+                  "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                  "kind": "STRING"
+                }
+              ]
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          },
+          {
+            "kotlinName": "counter",
+            "exportedName": "counter",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Nullable",
+              "inner": {
+                "type": "dev.rn2kmp.ir.types.Type.Declared",
+                "declarationId": "type:sample.Counter"
+              }
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          },
+          {
+            "kotlinName": "onTap",
+            "exportedName": "onTap",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Function",
+              "receiver": null,
+              "parameters": [
+                {
+                  "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                  "kind": "INT"
+                }
+              ],
+              "returnType": {
+                "type": "dev.rn2kmp.ir.types.Type.Unit"
+              },
+              "isSuspend": false,
+              "isComposable": false,
+              "parameterNames": [
+                "count"
+              ]
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          },
+          {
+            "kotlinName": "onSelect",
+            "exportedName": "onSelect",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Nullable",
+              "inner": {
+                "type": "dev.rn2kmp.ir.types.Type.Function",
+                "receiver": null,
+                "parameters": [
+                  {
+                    "type": "dev.rn2kmp.ir.types.Type.Nullable",
+                    "inner": {
+                      "type": "dev.rn2kmp.ir.types.Type.Declared",
+                      "declarationId": "type:sample.User"
+                    }
+                  },
+                  {
+                    "type": "dev.rn2kmp.ir.types.Type.Declared",
+                    "declarationId": "type:sample.Mode"
+                  }
+                ],
+                "returnType": {
+                  "type": "dev.rn2kmp.ir.types.Type.Unit"
+                },
+                "isSuspend": false,
+                "isComposable": false,
+                "parameterNames": [
+                  "user",
+                  "mode"
+                ]
+              }
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          },
+          {
+            "kotlinName": "onClose",
+            "exportedName": "onClose",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Function",
+              "receiver": null,
+              "parameters": [],
+              "returnType": {
+                "type": "dev.rn2kmp.ir.types.Type.Unit"
+              },
+              "isSuspend": false,
+              "isComposable": false
+            },
+            "hasDefaultValue": false,
+            "isVararg": false
+          },
+          {
+            "kotlinName": "modifier",
+            "exportedName": "modifier",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Declared",
+              "declarationId": "type:androidx.compose.ui.Modifier"
+            },
+            "hasDefaultValue": true,
+            "isVararg": false
+          },
+          {
+            "kotlinName": "content",
+            "exportedName": "content",
+            "type": {
+              "type": "dev.rn2kmp.ir.types.Type.Function",
+              "receiver": null,
+              "parameters": [],
+              "returnType": {
+                "type": "dev.rn2kmp.ir.types.Type.Unit"
+              },
+              "isSuspend": false,
+              "isComposable": true
+            },
+            "hasDefaultValue": true,
+            "isVararg": false
+          }
+        ],
+        "returnType": {
+          "type": "dev.rn2kmp.ir.types.Type.Unit"
+        },
+        "isSuspend": false,
+        "typeParameters": [],
+        "sourceFileName": "Greeting.util"
+      },
+      "props": [
+        {
+          "parameterName": "greeting",
+          "exportedName": "greeting"
+        },
+        {
+          "parameterName": "count",
+          "exportedName": "count"
+        },
+        {
+          "parameterName": "ratio",
+          "exportedName": "ratio"
+        },
+        {
+          "parameterName": "mode",
+          "exportedName": "mode"
+        },
+        {
+          "parameterName": "user",
+          "exportedName": "user"
+        },
+        {
+          "parameterName": "tags",
+          "exportedName": "tags"
+        },
+        {
+          "parameterName": "counter",
+          "exportedName": "counter"
+        }
+      ],
+      "events": [
+        {
+          "parameterName": "onTap",
+          "exportedName": "onTap"
+        },
+        {
+          "parameterName": "onSelect",
+          "exportedName": "onSelect"
+        },
+        {
+          "parameterName": "onClose",
+          "exportedName": "onClose"
+        }
+      ],
+      "parameterBindings": [
+        {
+          "type": "dev.rn2kmp.ir.components.ComponentParameterBinding.Prop",
+          "parameterName": "greeting",
+          "exportedName": "greeting"
+        },
+        {
+          "type": "dev.rn2kmp.ir.components.ComponentParameterBinding.Prop",
+          "parameterName": "count",
+          "exportedName": "count"
+        },
+        {
+          "type": "dev.rn2kmp.ir.components.ComponentParameterBinding.Prop",
+          "parameterName": "ratio",
+          "exportedName": "ratio"
+        },
+        {
+          "type": "dev.rn2kmp.ir.components.ComponentParameterBinding.Prop",
+          "parameterName": "mode",
+          "exportedName": "mode"
+        },
+        {
+          "type": "dev.rn2kmp.ir.components.ComponentParameterBinding.Prop",
+          "parameterName": "user",
+          "exportedName": "user"
+        },
+        {
+          "type": "dev.rn2kmp.ir.components.ComponentParameterBinding.Prop",
+          "parameterName": "tags",
+          "exportedName": "tags"
+        },
+        {
+          "type": "dev.rn2kmp.ir.components.ComponentParameterBinding.Prop",
+          "parameterName": "counter",
+          "exportedName": "counter"
+        },
+        {
+          "type": "dev.rn2kmp.ir.components.ComponentParameterBinding.Event",
+          "parameterName": "onTap",
+          "exportedName": "onTap"
+        },
+        {
+          "type": "dev.rn2kmp.ir.components.ComponentParameterBinding.Event",
+          "parameterName": "onSelect",
+          "exportedName": "onSelect"
+        },
+        {
+          "type": "dev.rn2kmp.ir.components.ComponentParameterBinding.Event",
+          "parameterName": "onClose",
+          "exportedName": "onClose"
+        },
+        {
+          "type": "dev.rn2kmp.ir.components.ComponentParameterBinding.UseDefault",
+          "parameterName": "modifier"
+        },
+        {
+          "type": "dev.rn2kmp.ir.components.ComponentParameterBinding.UseDefault",
+          "parameterName": "content"
+        }
+      ]
+    }
+  ],
+  "types": [
+    {
+      "type": "dev.rn2kmp.ir.types.TypeDeclaration.ReferenceType",
+      "identity": {
+        "id": "type:androidx.compose.ui.Modifier",
+        "packageName": "androidx.compose.ui",
+        "kotlinName": "Modifier",
+        "qualifiedName": "androidx.compose.ui.Modifier"
+      },
+      "exportedName": "Modifier",
+      "kotlinKind": "INTERFACE",
+      "typeParameters": [],
+      "constructors": [],
+      "methods": [],
+      "properties": [],
+      "companionId": "type:androidx.compose.ui.Modifier.Companion",
+      "superTypes": [],
+      "isExported": false
+    },
+    {
+      "type": "dev.rn2kmp.ir.types.TypeDeclaration.SingletonType",
+      "identity": {
+        "id": "type:androidx.compose.ui.Modifier.Companion",
+        "packageName": "androidx.compose.ui",
+        "kotlinName": "Companion",
+        "qualifiedName": "androidx.compose.ui.Modifier.Companion"
+      },
+      "exportedName": "Companion",
+      "kotlinKind": "COMPANION_OBJECT",
+      "methods": [],
+      "properties": [],
+      "isExported": false
+    },
+    {
+      "type": "dev.rn2kmp.ir.types.TypeDeclaration.ValueType",
+      "identity": {
+        "id": "type:sample.Address",
+        "packageName": "sample",
+        "kotlinName": "Address",
+        "qualifiedName": "sample.Address"
+      },
+      "exportedName": "Address",
+      "kotlinKind": "DATA_CLASS",
+      "typeParameters": [],
+      "fields": [
+        {
+          "kotlinName": "city",
+          "exportedName": "city",
+          "type": {
+            "type": "dev.rn2kmp.ir.types.Type.Primitive",
+            "kind": "STRING"
+          },
+          "isMutable": false
+        },
+        {
+          "kotlinName": "zip",
+          "exportedName": "zip",
+          "type": {
+            "type": "dev.rn2kmp.ir.types.Type.Nullable",
+            "inner": {
+              "type": "dev.rn2kmp.ir.types.Type.Primitive",
+              "kind": "INT"
+            }
+          },
+          "isMutable": false
+        },
+        {
+          "kotlinName": "tags",
+          "exportedName": "tags",
+          "type": {
+            "type": "dev.rn2kmp.ir.types.Type.Collection",
+            "kind": "LIST",
+            "arguments": [
+              {
+                "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                "kind": "STRING"
+              }
+            ]
+          },
+          "isMutable": false
+        },
+        {
+          "kotlinName": "mode",
+          "exportedName": "mode",
+          "type": {
+            "type": "dev.rn2kmp.ir.types.Type.Declared",
+            "declarationId": "type:sample.Mode"
+          },
+          "isMutable": false
+        }
+      ],
+      "construction": {
+        "constructor": {
+          "id": "constructor:sample.Address:062b581f323513d0fa109200e817071cb8303676751639f33bc1eacabbf8338a",
+          "parameters": [
+            {
+              "kotlinName": "city",
+              "exportedName": "city",
+              "type": {
+                "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                "kind": "STRING"
+              },
+              "hasDefaultValue": false,
+              "isVararg": false
+            },
+            {
+              "kotlinName": "zip",
+              "exportedName": "zip",
+              "type": {
+                "type": "dev.rn2kmp.ir.types.Type.Nullable",
+                "inner": {
+                  "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                  "kind": "INT"
+                }
+              },
+              "hasDefaultValue": false,
+              "isVararg": false
+            },
+            {
+              "kotlinName": "tags",
+              "exportedName": "tags",
+              "type": {
+                "type": "dev.rn2kmp.ir.types.Type.Collection",
+                "kind": "LIST",
+                "arguments": [
+                  {
+                    "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                    "kind": "STRING"
+                  }
+                ]
+              },
+              "hasDefaultValue": false,
+              "isVararg": false
+            },
+            {
+              "kotlinName": "mode",
+              "exportedName": "mode",
+              "type": {
+                "type": "dev.rn2kmp.ir.types.Type.Declared",
+                "declarationId": "type:sample.Mode"
+              },
+              "hasDefaultValue": false,
+              "isVararg": false
+            }
+          ],
+          "isPrimary": true,
+          "exportedName": null
+        },
+        "fieldBindings": [
+          {
+            "parameterName": "city",
+            "fieldName": "city"
+          },
+          {
+            "parameterName": "zip",
+            "fieldName": "zip"
+          },
+          {
+            "parameterName": "tags",
+            "fieldName": "tags"
+          },
+          {
+            "parameterName": "mode",
+            "fieldName": "mode"
+          }
+        ]
+      },
+      "methods": []
+    },
+    {
+      "type": "dev.rn2kmp.ir.types.TypeDeclaration.ReferenceType",
+      "identity": {
+        "id": "type:sample.Counter",
+        "packageName": "sample",
+        "kotlinName": "Counter",
+        "qualifiedName": "sample.Counter"
+      },
+      "exportedName": "Counter",
+      "kotlinKind": "CLASS",
+      "typeParameters": [],
+      "constructors": [
+        {
+          "id": "constructor:sample.Counter:50986603910e93bed0f2ee925ac21e8edfa72912c31acdccbcbd2e10cc232cbd",
+          "parameters": [
+            {
+              "kotlinName": "name",
+              "exportedName": "name",
+              "type": {
+                "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                "kind": "STRING"
+              },
+              "hasDefaultValue": false,
+              "isVararg": false
+            }
+          ],
+          "isPrimary": false,
+          "exportedName": "fromName"
+        },
+        {
+          "id": "constructor:sample.Counter:5fca2b937e7e7c28462c3561914c0aeced808ecbacc6c37f2c662e5e6aa68630",
+          "parameters": [
+            {
+              "kotlinName": "initial",
+              "exportedName": "initial",
+              "type": {
+                "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                "kind": "INT"
+              },
+              "hasDefaultValue": true,
+              "isVararg": false
+            }
+          ],
+          "isPrimary": true,
+          "exportedName": null
+        }
+      ],
+      "methods": [
+        {
+          "identity": {
+            "id": "function:sample.Counter.area:51ad05136eba68010586b168c995d47885cf5a01e7918ce41b64bf233d58f720",
+            "packageName": "sample",
+            "kotlinName": "area",
+            "qualifiedName": "sample.Counter.area"
+          },
+          "exportedName": "area",
+          "owner": {
+            "type": "dev.rn2kmp.ir.callables.CallableOwner.Instance",
+            "typeId": "type:sample.Counter"
+          },
+          "extensionReceiver": null,
+          "parameters": [],
+          "returnType": {
+            "type": "dev.rn2kmp.ir.types.Type.Primitive",
+            "kind": "DOUBLE"
+          },
+          "isSuspend": false,
+          "typeParameters": []
+        },
+        {
+          "identity": {
+            "id": "function:sample.Counter.increment:263bcf85c76869473e318c660507d80734631364d95f852f84578a594acddb6f",
+            "packageName": "sample",
+            "kotlinName": "increment",
+            "qualifiedName": "sample.Counter.increment"
+          },
+          "exportedName": "increment",
+          "owner": {
+            "type": "dev.rn2kmp.ir.callables.CallableOwner.Instance",
+            "typeId": "type:sample.Counter"
+          },
+          "extensionReceiver": null,
+          "parameters": [
+            {
+              "kotlinName": "by",
+              "exportedName": "by",
+              "type": {
+                "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                "kind": "INT"
+              },
+              "hasDefaultValue": false,
+              "isVararg": false
+            }
+          ],
+          "returnType": {
+            "type": "dev.rn2kmp.ir.types.Type.Primitive",
+            "kind": "INT"
+          },
+          "isSuspend": false,
+          "typeParameters": []
+        },
+        {
+          "identity": {
+            "id": "function:sample.Counter.load:e447af7c3c0dae118df764acd3a95850825b6ca1185741dfc229316749142126",
+            "packageName": "sample",
+            "kotlinName": "load",
+            "qualifiedName": "sample.Counter.load"
+          },
+          "exportedName": "load",
+          "owner": {
+            "type": "dev.rn2kmp.ir.callables.CallableOwner.Instance",
+            "typeId": "type:sample.Counter"
+          },
+          "extensionReceiver": null,
+          "parameters": [
+            {
+              "kotlinName": "id",
+              "exportedName": "id",
+              "type": {
+                "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                "kind": "STRING"
+              },
+              "hasDefaultValue": false,
+              "isVararg": false
+            }
+          ],
+          "returnType": {
+            "type": "dev.rn2kmp.ir.types.Type.Nullable",
+            "inner": {
+              "type": "dev.rn2kmp.ir.types.Type.Declared",
+              "declarationId": "type:sample.User"
+            }
+          },
+          "isSuspend": true,
+          "typeParameters": []
+        },
+        {
+          "identity": {
+            "id": "function:sample.Counter.observe:31ceb0e0486513e20c06d562b2644a7c81bf31ea02aa1130ba834263588e0069",
+            "packageName": "sample",
+            "kotlinName": "observe",
+            "qualifiedName": "sample.Counter.observe"
+          },
+          "exportedName": "observe",
+          "owner": {
+            "type": "dev.rn2kmp.ir.callables.CallableOwner.Instance",
+            "typeId": "type:sample.Counter"
+          },
+          "extensionReceiver": null,
+          "parameters": [
+            {
+              "kotlinName": "onChange",
+              "exportedName": "onChange",
+              "type": {
+                "type": "dev.rn2kmp.ir.types.Type.Function",
+                "receiver": null,
+                "parameters": [
+                  {
+                    "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                    "kind": "INT"
+                  }
+                ],
+                "returnType": {
+                  "type": "dev.rn2kmp.ir.types.Type.Unit"
+                },
+                "isSuspend": false,
+                "isComposable": false,
+                "parameterNames": [
+                  "count"
+                ]
+              },
+              "hasDefaultValue": false,
+              "isVararg": false
+            }
+          ],
+          "returnType": {
+            "type": "dev.rn2kmp.ir.types.Type.Unit"
+          },
+          "isSuspend": false,
+          "typeParameters": []
+        }
+      ],
+      "properties": [
+        {
+          "identity": {
+            "id": "property:sample.Counter.count:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+            "packageName": "sample",
+            "kotlinName": "count",
+            "qualifiedName": "sample.Counter.count"
+          },
+          "exportedName": "count",
+          "owner": {
+            "type": "dev.rn2kmp.ir.callables.CallableOwner.Instance",
+            "typeId": "type:sample.Counter"
+          },
+          "extensionReceiver": null,
+          "type": {
+            "type": "dev.rn2kmp.ir.types.Type.Primitive",
+            "kind": "INT"
+          },
+          "isMutable": true,
+          "hasGetter": true,
+          "hasSetter": true
+        }
+      ],
+      "companionId": "type:sample.Counter.Companion",
+      "superTypes": [
+        {
+          "type": "dev.rn2kmp.ir.types.Type.Declared",
+          "declarationId": "type:sample.Shape"
+        }
+      ]
+    },
+    {
+      "type": "dev.rn2kmp.ir.types.TypeDeclaration.SingletonType",
+      "identity": {
+        "id": "type:sample.Counter.Companion",
+        "packageName": "sample",
+        "kotlinName": "Companion",
+        "qualifiedName": "sample.Counter.Companion"
+      },
+      "exportedName": "Companion",
+      "kotlinKind": "COMPANION_OBJECT",
+      "methods": [
+        {
+          "identity": {
+            "id": "function:sample.Counter.Companion.make:033d3a9481f4a2762c746f37d9b1496f62ccf1d3575325e22cd2587ed5fd5b69",
+            "packageName": "sample",
+            "kotlinName": "make",
+            "qualifiedName": "sample.Counter.Companion.make"
+          },
+          "exportedName": "make",
+          "owner": {
+            "type": "dev.rn2kmp.ir.callables.CallableOwner.Companion",
+            "typeId": "type:sample.Counter.Companion"
+          },
+          "extensionReceiver": null,
+          "parameters": [],
+          "returnType": {
+            "type": "dev.rn2kmp.ir.types.Type.Declared",
+            "declarationId": "type:sample.Counter"
+          },
+          "isSuspend": false,
+          "typeParameters": []
+        }
+      ],
+      "properties": [],
+      "isExported": false
+    },
+    {
+      "type": "dev.rn2kmp.ir.types.TypeDeclaration.EnumType",
+      "identity": {
+        "id": "type:sample.Mode",
+        "packageName": "sample",
+        "kotlinName": "Mode",
+        "qualifiedName": "sample.Mode"
+      },
+      "exportedName": "Mode",
+      "kotlinKind": "ENUM",
+      "entries": [
+        {
+          "kotlinName": "FIRST",
+          "exportedName": "FIRST"
+        },
+        {
+          "kotlinName": "SECOND_VALUE",
+          "exportedName": "SECOND_VALUE"
+        }
+      ]
+    },
+    {
+      "type": "dev.rn2kmp.ir.types.TypeDeclaration.ReferenceType",
+      "identity": {
+        "id": "type:sample.Shape",
+        "packageName": "sample",
+        "kotlinName": "Shape",
+        "qualifiedName": "sample.Shape"
+      },
+      "exportedName": "Shape",
+      "kotlinKind": "INTERFACE",
+      "typeParameters": [],
+      "constructors": [],
+      "methods": [
+        {
+          "identity": {
+            "id": "function:sample.Shape.area:51ad05136eba68010586b168c995d47885cf5a01e7918ce41b64bf233d58f720",
+            "packageName": "sample",
+            "kotlinName": "area",
+            "qualifiedName": "sample.Shape.area"
+          },
+          "exportedName": "area",
+          "owner": {
+            "type": "dev.rn2kmp.ir.callables.CallableOwner.Instance",
+            "typeId": "type:sample.Shape"
+          },
+          "extensionReceiver": null,
+          "parameters": [],
+          "returnType": {
+            "type": "dev.rn2kmp.ir.types.Type.Primitive",
+            "kind": "DOUBLE"
+          },
+          "isSuspend": false,
+          "typeParameters": []
+        }
+      ],
+      "properties": [],
+      "companionId": null,
+      "superTypes": []
+    },
+    {
+      "type": "dev.rn2kmp.ir.types.TypeDeclaration.SingletonType",
+      "identity": {
+        "id": "type:sample.Tools",
+        "packageName": "sample",
+        "kotlinName": "Tools",
+        "qualifiedName": "sample.Tools"
+      },
+      "exportedName": "Tools",
+      "kotlinKind": "OBJECT",
+      "methods": [
+        {
+          "identity": {
+            "id": "function:sample.Tools.measure:3a688edcc1ecd33477f9f034f89beedb9cde15265cd0347155cd89d325b16393",
+            "packageName": "sample",
+            "kotlinName": "measure",
+            "qualifiedName": "sample.Tools.measure"
+          },
+          "exportedName": "measure",
+          "owner": {
+            "type": "dev.rn2kmp.ir.callables.CallableOwner.Object",
+            "typeId": "type:sample.Tools"
+          },
+          "extensionReceiver": null,
+          "parameters": [
+            {
+              "kotlinName": "values",
+              "exportedName": "values",
+              "type": {
+                "type": "dev.rn2kmp.ir.types.Type.Collection",
+                "kind": "LIST",
+                "arguments": [
+                  {
+                    "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                    "kind": "LONG"
+                  }
+                ]
+              },
+              "hasDefaultValue": false,
+              "isVararg": false
+            }
+          ],
+          "returnType": {
+            "type": "dev.rn2kmp.ir.types.Type.Primitive",
+            "kind": "LONG"
+          },
+          "isSuspend": false,
+          "typeParameters": []
+        }
+      ],
+      "properties": [
+        {
+          "identity": {
+            "id": "property:sample.Tools.level:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+            "packageName": "sample",
+            "kotlinName": "level",
+            "qualifiedName": "sample.Tools.level"
+          },
+          "exportedName": "level",
+          "owner": {
+            "type": "dev.rn2kmp.ir.callables.CallableOwner.Object",
+            "typeId": "type:sample.Tools"
+          },
+          "extensionReceiver": null,
+          "type": {
+            "type": "dev.rn2kmp.ir.types.Type.Primitive",
+            "kind": "INT"
+          },
+          "isMutable": true,
+          "hasGetter": true,
+          "hasSetter": true
+        }
+      ]
+    },
+    {
+      "type": "dev.rn2kmp.ir.types.TypeDeclaration.ValueType",
+      "identity": {
+        "id": "type:sample.User",
+        "packageName": "sample",
+        "kotlinName": "User",
+        "qualifiedName": "sample.User"
+      },
+      "exportedName": "User",
+      "kotlinKind": "DATA_CLASS",
+      "typeParameters": [],
+      "fields": [
+        {
+          "kotlinName": "name",
+          "exportedName": "fullName",
+          "type": {
+            "type": "dev.rn2kmp.ir.types.Type.Primitive",
+            "kind": "STRING"
+          },
+          "isMutable": false
+        },
+        {
+          "kotlinName": "age",
+          "exportedName": "age",
+          "type": {
+            "type": "dev.rn2kmp.ir.types.Type.Primitive",
+            "kind": "INT"
+          },
+          "isMutable": false
+        },
+        {
+          "kotlinName": "address",
+          "exportedName": "address",
+          "type": {
+            "type": "dev.rn2kmp.ir.types.Type.Nullable",
+            "inner": {
+              "type": "dev.rn2kmp.ir.types.Type.Declared",
+              "declarationId": "type:sample.Address"
+            }
+          },
+          "isMutable": false
+        },
+        {
+          "kotlinName": "scores",
+          "exportedName": "scores",
+          "type": {
+            "type": "dev.rn2kmp.ir.types.Type.Collection",
+            "kind": "MAP",
+            "arguments": [
+              {
+                "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                "kind": "STRING"
+              },
+              {
+                "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                "kind": "DOUBLE"
+              }
+            ]
+          },
+          "isMutable": false
+        },
+        {
+          "kotlinName": "owner",
+          "exportedName": "owner",
+          "type": {
+            "type": "dev.rn2kmp.ir.types.Type.Nullable",
+            "inner": {
+              "type": "dev.rn2kmp.ir.types.Type.Declared",
+              "declarationId": "type:sample.Counter"
+            }
+          },
+          "isMutable": false
+        }
+      ],
+      "construction": {
+        "constructor": {
+          "id": "constructor:sample.User:f4fa7426c5cac9869f16747d7494c6584b30dd32170cb861896b9302f8cd38dd",
+          "parameters": [
+            {
+              "kotlinName": "name",
+              "exportedName": "name",
+              "type": {
+                "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                "kind": "STRING"
+              },
+              "hasDefaultValue": false,
+              "isVararg": false
+            },
+            {
+              "kotlinName": "age",
+              "exportedName": "age",
+              "type": {
+                "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                "kind": "INT"
+              },
+              "hasDefaultValue": false,
+              "isVararg": false
+            },
+            {
+              "kotlinName": "address",
+              "exportedName": "address",
+              "type": {
+                "type": "dev.rn2kmp.ir.types.Type.Nullable",
+                "inner": {
+                  "type": "dev.rn2kmp.ir.types.Type.Declared",
+                  "declarationId": "type:sample.Address"
+                }
+              },
+              "hasDefaultValue": false,
+              "isVararg": false
+            },
+            {
+              "kotlinName": "scores",
+              "exportedName": "scores",
+              "type": {
+                "type": "dev.rn2kmp.ir.types.Type.Collection",
+                "kind": "MAP",
+                "arguments": [
+                  {
+                    "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                    "kind": "STRING"
+                  },
+                  {
+                    "type": "dev.rn2kmp.ir.types.Type.Primitive",
+                    "kind": "DOUBLE"
+                  }
+                ]
+              },
+              "hasDefaultValue": false,
+              "isVararg": false
+            },
+            {
+              "kotlinName": "owner",
+              "exportedName": "owner",
+              "type": {
+                "type": "dev.rn2kmp.ir.types.Type.Nullable",
+                "inner": {
+                  "type": "dev.rn2kmp.ir.types.Type.Declared",
+                  "declarationId": "type:sample.Counter"
+                }
+              },
+              "hasDefaultValue": false,
+              "isVararg": false
+            }
+          ],
+          "isPrimary": true,
+          "exportedName": null
+        },
+        "fieldBindings": [
+          {
+            "parameterName": "name",
+            "fieldName": "name"
+          },
+          {
+            "parameterName": "age",
+            "fieldName": "age"
+          },
+          {
+            "parameterName": "address",
+            "fieldName": "address"
+          },
+          {
+            "parameterName": "scores",
+            "fieldName": "scores"
+          },
+          {
+            "parameterName": "owner",
+            "fieldName": "owner"
+          }
+        ]
+      },
+      "methods": []
+    }
+  ],
+  "properties": [
+    {
+      "identity": {
+        "id": "property:sample.counter:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "packageName": "sample",
+        "kotlinName": "counter",
+        "qualifiedName": "sample.counter"
+      },
+      "exportedName": "counter",
+      "owner": {
+        "type": "dev.rn2kmp.ir.callables.CallableOwner.TopLevel"
+      },
+      "extensionReceiver": null,
+      "type": {
+        "type": "dev.rn2kmp.ir.types.Type.Declared",
+        "declarationId": "type:sample.Counter"
+      },
+      "isMutable": false,
+      "hasGetter": true,
+      "hasSetter": false,
+      "sourceFileName": "Greeting.util"
+    },
+    {
+      "identity": {
+        "id": "property:sample.volume:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "packageName": "sample",
+        "kotlinName": "volume",
+        "qualifiedName": "sample.volume"
+      },
+      "exportedName": "volume",
+      "owner": {
+        "type": "dev.rn2kmp.ir.callables.CallableOwner.TopLevel"
+      },
+      "extensionReceiver": null,
+      "type": {
+        "type": "dev.rn2kmp.ir.types.Type.Primitive",
+        "kind": "DOUBLE"
+      },
+      "isMutable": true,
+      "hasGetter": true,
+      "hasSetter": true,
+      "sourceFileName": "Greeting.util"
+    }
+  ]
+}

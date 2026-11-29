@@ -77,6 +77,8 @@ class ProcessorTest {
             )
             assertEquals(8, functions.values.map { it.identity.id }.toSet().size)
             assertEquals("other.read", functions.getValue("readOther").identity.qualifiedName)
+            assertEquals("Other", functions.getValue("readOther").sourceFileName)
+            assertEquals("Api", functions.getValue("lookup").sourceFileName)
             val lookup = functions.getValue("lookup")
             val user = Type.Declared("type:sample.User")
             assertEquals(Type.Nullable(user), lookup.extensionReceiver)
@@ -185,7 +187,7 @@ class ProcessorTest {
             @Composable
             fun Screen(
                 title: Title?,
-                onTap: ((Int) -> Unit)? = null,
+                onTap: ((count: Int) -> Unit)? = null,
                 modifier: Modifier = Modifier,
                 content: @Composable () -> Unit = {},
                 formatter: (Long) -> String,
@@ -207,6 +209,13 @@ class ProcessorTest {
             component.parameterBindings.filterIsInstance<ComponentParameterBinding.UseDefault>()
                 .map { it.parameterName })
         assertTrue(assertIs<Type.Function>(component.callable.parameters[3].type).isComposable)
+        val onTap = assertIs<Type.Function>(assertIs<Type.Nullable>(component.callable.parameters[1].type).inner)
+        assertEquals(listOf<String?>("count"), onTap.parameterNames)
+        assertEquals(
+            listOf<String?>(null),
+            assertIs<Type.Function>(component.callable.parameters[4].type).parameterNames
+        )
+        assertEquals("Screen", component.callable.sourceFileName)
     }
 
     @Test

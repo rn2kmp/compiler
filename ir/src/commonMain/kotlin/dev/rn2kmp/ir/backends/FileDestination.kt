@@ -5,4 +5,10 @@ enum class FileDestination {
     KMP_COMMON_MAIN,
     KMP_ANDROID_MAIN,
     KMP_IOS_MAIN,
+
+    /**
+     * The KMP Gradle project directory itself. Unlike the other destinations, it is not a
+     * generated-only directory and must never be cleaned before writing.
+     */
+    KMP_PROJECT,
 }

@@ -33,6 +33,8 @@ sealed interface Type {
         val returnType: Type,
         val isSuspend: Boolean,
         val isComposable: Boolean,
+        /** Declared parameter names (`(id: String) -> Unit`), `null` where the Kotlin type omits them. */
+        val parameterNames: List<String?> = parameters.map { null },
     ) : Type
 
     @Serializable

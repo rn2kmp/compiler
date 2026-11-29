@@ -53,6 +53,10 @@ internal class TypeResolver(private val discover: (KSClassDeclaration) -> Unit) 
                             returnType = resolve(callable.returnType, parameters),
                             isSuspend = type.isSuspendFunctionType,
                             isComposable = annotations().named(COMPOSABLE) != null,
+                            parameterNames = callable.functionParameters.mapIndexed { index, parameter ->
+                                parameter.name?.asString()?.takeIf { it.isNotEmpty() && it != "_" }
+                                    ?: parameterName(type, index, callable.receiverType != null)
+                            },
                         )
                     } else {
                         val arguments = arguments(type, reference, parameters)
@@ -66,6 +70,9 @@ internal class TypeResolver(private val discover: (KSClassDeclaration) -> Unit) 
                             returnType = arguments.last(),
                             isSuspend = type.isSuspendFunctionType,
                             isComposable = annotations().named(COMPOSABLE) != null,
+                            parameterNames = List(arguments.size - 1 - if (hasReceiver) 1 else 0) {
+                                parameterName(type, it, hasReceiver)
+                            },
                         )
                     }
                 }
@@ -137,6 +144,14 @@ internal class TypeResolver(private val discover: (KSClassDeclaration) -> Unit) 
             }
             resolve(argumentType, parameters)
         }
+    }
+
+    /** Reads the `kotlin.ParameterName` annotation Kotlin attaches to named function type arguments. */
+    private fun parameterName(type: KSType, index: Int, hasReceiver: Boolean): String? {
+        val argument = type.arguments.getOrNull(index + if (hasReceiver) 1 else 0) ?: return null
+        val annotations = (argument.type?.annotations.orEmpty() + argument.annotations +
+                (argument.type?.resolve()?.annotations.orEmpty()))
+        return annotations.named("kotlin.ParameterName")?.arguments?.firstOrNull()?.value as? String
     }
 
     private tailrec fun KSReferenceElement.unparenthesized(): KSReferenceElement =

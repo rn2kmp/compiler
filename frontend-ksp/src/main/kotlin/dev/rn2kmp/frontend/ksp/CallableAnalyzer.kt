@@ -45,6 +45,7 @@ internal class CallableAnalyzer(private val types: TypeResolver) {
             returnType = types.resolve(returnType, scope),
             isSuspend = Modifier.SUSPEND in declaration.modifiers,
             typeParameters = types.typeParameters(declaration.typeParameters, id, scope),
+            sourceFileName = declaration.sourceFileName(),
         )
     }
 
@@ -81,6 +82,7 @@ internal class CallableAnalyzer(private val types: TypeResolver) {
             isMutable = declaration.isMutable,
             hasGetter = declaration.getter?.modifiers?.isAccessibleAccessor() ?: true,
             hasSetter = declaration.isMutable && (declaration.setter?.modifiers?.isAccessibleAccessor() ?: true),
+            sourceFileName = declaration.sourceFileName(),
         )
     }
 
@@ -145,6 +147,9 @@ internal class CallableAnalyzer(private val types: TypeResolver) {
             else -> CallableOwner.Instance(parent.typeId())
         }
     }
+
+    private fun KSDeclaration.sourceFileName(): String? =
+        if (parentDeclaration == null) containingFile?.fileName?.removeSuffix(".kt") else null
 
     private fun digest(signature: String): String =
         MessageDigest.getInstance("SHA-256").digest(signature.encodeToByteArray()).toHexString()

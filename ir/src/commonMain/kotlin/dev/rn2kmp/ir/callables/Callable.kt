@@ -15,4 +15,9 @@ data class Callable(
     val returnType: Type,
     val isSuspend: Boolean,
     val typeParameters: List<TypeParameter>,
+    /**
+     * Name of the Kotlin source file declaring a top-level callable, without the `.kt` extension.
+     * Platforms exposing top-level declarations through a file facade (Objective-C `<File>Kt`) need it.
+     */
+    val sourceFileName: String? = null,
 )
