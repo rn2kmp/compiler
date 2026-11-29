@@ -22,7 +22,7 @@ class IosBackendTest {
             codegenName = "ReactNativeKmpSpec",
             androidNamespace = "me.nathanfallet.reactnativekmp",
             sharedPackageName = "react-native-kmp-shared",
-            kmpProjectDirectory = "../../..",
+            kmpProjectDirectory = "../../../..",
         ),
         frameworkName = "Shared",
         podName = "shared",

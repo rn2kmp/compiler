@@ -22,13 +22,13 @@ class AndroidBackendTest {
             codegenName = "ReactNativeKmpSpec",
             androidNamespace = "me.nathanfallet.reactnativekmp",
             sharedPackageName = "react-native-kmp-shared",
-            kmpProjectDirectory = "../../..",
+            kmpProjectDirectory = "../../../..",
         ),
         kmpArtifact = "me.nathanfallet.kmp:shared:1.0.0",
-        kmpRootDirectory = "../../../..",
+        kmpRootDirectory = "../../../../..",
         kmpProjectPath = ":shared",
-        mavenRepositoryDirectory = "../../react-native-kmp-maven",
-        publishTasks = listOf("publishAllPublicationsToReactNativeKmpRepository", "exportAndroidArtifacts"),
+        mavenRepositoryDirectory = "../maven",
+        publishTasks = listOf("publishAllPublicationsToRn2kmpRepository", "exportAndroidArtifacts"),
     )
 
     private val files = AndroidBackend().generate(registry, configuration)
@@ -70,7 +70,7 @@ class AndroidBackendTest {
         assertContains(build, "implementation(\"me.nathanfallet.kmp:shared:1.0.0\")")
         assertContains(
             build,
-            "commandLine(rn2kmpGradlew, \":shared:publishAllPublicationsToReactNativeKmpRepository\", \":shared:exportAndroidArtifacts\")"
+            "commandLine(rn2kmpGradlew, \":shared:publishAllPublicationsToRn2kmpRepository\", \":shared:exportAndroidArtifacts\")"
         )
         assertContains(build, "libraryName = \"ReactNativeKmpSpec\"")
     }

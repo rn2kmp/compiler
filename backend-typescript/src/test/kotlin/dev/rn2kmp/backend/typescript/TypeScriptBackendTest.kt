@@ -21,7 +21,7 @@ class TypeScriptBackendTest {
             codegenName = "ReactNativeKmpSpec",
             androidNamespace = "me.nathanfallet.reactnativekmp",
             sharedPackageName = "react-native-kmp-shared",
-            kmpProjectDirectory = "../../..",
+            kmpProjectDirectory = "../../../..",
         ),
     )
 
@@ -80,6 +80,6 @@ class TypeScriptBackendTest {
         assertContains(packageJson, "\"javaPackageName\": \"me.nathanfallet.reactnativekmp\"")
         assertContains(packageJson, "\"NativeKmp\": \"RCTNativeKmp\"")
         assertContains(packageJson, "\"className\": \"RCTGreetingViewView\"")
-        assertContains(packageJson, "\"react-native-kmp-shared\": \"file:../../..\"")
+        assertContains(packageJson, "\"react-native-kmp-shared\": \"file:../../../..\"")
     }
 }
