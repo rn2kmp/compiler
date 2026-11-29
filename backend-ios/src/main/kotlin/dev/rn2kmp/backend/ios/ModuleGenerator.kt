@@ -21,13 +21,13 @@ class ModuleGenerator : Backend<IosBackendConfiguration> {
         configuration: IosBackendConfiguration,
     ): List<GeneratedFile> {
         val bindings = Bindings.from(registry)
-        val framework = configuration.frameworkName
-        val conversions = IosConversions(bindings, ObjcNames(bindings, framework), framework)
+        val prefix = configuration.objcPrefix
+        val conversions = IosConversions(bindings, ObjcNames(bindings, prefix), prefix)
         val className = configuration.common.moduleClassName
         return listOf(
             GeneratedFile(
                 "ios/Rn2KmpConversions.h",
-                conversionsHeader(bindings, conversions, framework),
+                conversionsHeader(bindings, conversions, configuration.frameworkName),
                 FileDestination.REACT_NATIVE_PACKAGE
             ),
             GeneratedFile("ios/$className.h", header(configuration), FileDestination.REACT_NATIVE_PACKAGE),
@@ -50,7 +50,7 @@ class ModuleGenerator : Backend<IosBackendConfiguration> {
         appendLine("#pragma clang diagnostic ignored \"-Wunused-function\"")
         appendLine("#pragma clang diagnostic ignored \"-Wgnu-statement-expression\"")
         appendLine()
-        appendLine(IosConversions.runtime(framework, hasEnums = bindings.module.enums.isNotEmpty()))
+        appendLine(IosConversions.runtime(conversions.framework, hasEnums = bindings.module.enums.isNotEmpty()))
         appendLine()
         append(conversions.converters())
         appendLine()

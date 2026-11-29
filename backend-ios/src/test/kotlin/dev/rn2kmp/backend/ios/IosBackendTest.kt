@@ -72,6 +72,27 @@ class IosBackendTest {
     }
 
     @Test
+    fun `prefixes Objective-C names as Kotlin Native does`() {
+        // Checked against the headers Kotlin/Native generates for these framework names.
+        assertEquals("Shared", objcPrefix("Shared"))
+        assertEquals("Shared", objcPrefix("shared"))
+        assertEquals("MyKit", objcPrefix("MyKit"))
+        assertEquals("RNK", objcPrefix("ReactNativeKmp"))
+    }
+
+    @Test
+    fun `imports the framework by its name and uses its prefix`() {
+        // The default framework of the Kotlin CocoaPods plugin is named after the project, in lower case.
+        val files = IosBackend().generate(registry, configuration.copy(frameworkName = "shared"))
+        val module = files.single { it.relativePath == "ios/RCTNativeKmp.mm" }.content
+        val conversions = files.single { it.relativePath == "ios/Rn2KmpConversions.h" }.content
+        val view = files.single { it.relativePath == "ios/RCTGreetingViewView.mm" }.content
+        assertContains(conversions, "#import <shared/shared.h>")
+        assertContains(view, "#import <shared/shared.h>")
+        assertContains(module, "[SharedGreeting_utilKt sayHelloTo:((NSString *)js0)]")
+    }
+
+    @Test
     fun `depends on the KMP pod`() {
         assertContains(
             content(FileDestination.REACT_NATIVE_PACKAGE, "react-native-kmp.podspec"),

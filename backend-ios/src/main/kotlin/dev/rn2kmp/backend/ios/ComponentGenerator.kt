@@ -20,8 +20,8 @@ class ComponentGenerator : Backend<IosBackendConfiguration> {
         configuration: IosBackendConfiguration,
     ): List<GeneratedFile> {
         val bindings = Bindings.from(registry)
-        val framework = configuration.frameworkName
-        val conversions = IosConversions(bindings, ObjcNames(bindings, framework), framework)
+        val prefix = configuration.objcPrefix
+        val conversions = IosConversions(bindings, ObjcNames(bindings, prefix), prefix)
         return bindings.components.flatMap { component ->
             val className = configuration.common.componentClassName(component.name)
             listOf(

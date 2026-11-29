@@ -18,6 +18,7 @@ import dev.rn2kmp.ir.types.TypeDeclaration
  * Kotlin/Native passes non-null primitives unboxed, and boxes them (`<Framework>Int`, ...) when
  * nullable, in collections or in lambdas. [boxed] selects the boxed form.
  */
+/** [framework] is the Objective-C prefix of the framework, which Kotlin/Native derives from its name. */
 internal class IosConversions(val bindings: Bindings, val names: ObjcNames, val framework: String) {
     /** Objective-C type of a Kotlin type in the framework header. */
     fun type(type: Type, boxed: Boolean = false): String = when (val shape = bindings.shape(type)) {
