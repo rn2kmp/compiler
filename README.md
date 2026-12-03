@@ -1,17 +1,19 @@
-# rn2kmp compiler
+# RN2KMP compiler
 
-rn2kmp lets a React Native app use Kotlin Multiplatform code, so the app can move from React Native to KMP one
-component at a time. The compiler reads annotated Kotlin declarations and generates everything that connects them to
-React Native:
+RN2KMP is an open-source toolkit for incrementally migrating React Native apps to Kotlin Multiplatform.
+Call Kotlin functions and render Compose Multiplatform views inside an existing React Native app on Android and iOS.
+Move one function, component, or screen at a time while the React Native app keeps its existing navigation.
 
-- a React Native package (TypeScript API, TurboModule and Fabric specs, Android library, iOS pod);
-- Kotlin view hosts in the KMP project, which put each `@Composable` component inside an Android or iOS view.
+[Project website and documentation](https://rn2kmp.dev/) · [Get started](https://rn2kmp.dev/docs/getting-started/) · [Migration guide](https://rn2kmp.dev/migration/) · [Examples](https://rn2kmp.dev/examples/)
 
-The generated code uses the React Native New Architecture (TurboModules and Fabric) and RN codegen. On iOS it calls
-the Objective-C API that Kotlin/Native exports, and on Android it calls the Kotlin artifact.
+The [RN2KMP Gradle plugin](https://github.com/rn2kmp/gradle-plugin) runs the compiler in your KMP project.
+The compiler reads annotated Kotlin declarations and generates:
 
-Most projects should not use the compiler directly: the [rn2kmp Gradle plugin](https://github.com/rn2kmp/gradle-plugin)
-runs it in a KMP project and explains how to set up an app.
+- A React Native package with a typed TypeScript API, TurboModule and Fabric specs, an Android library, and an iOS pod.
+- Kotlin view hosts that mount the exported `@Composable` functions on Android and iOS.
+
+The generated bindings use React Native's New Architecture and React Native Codegen. On iOS they call the Objective-C
+API exported by Kotlin/Native. On Android they call the Kotlin artifact.
 
 ## How it works
 
