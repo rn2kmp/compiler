@@ -3,6 +3,7 @@ package dev.rn2kmp.ir.bindings
 import dev.rn2kmp.ir.callables.Callable
 import dev.rn2kmp.ir.callables.CallableOwner
 import dev.rn2kmp.ir.callables.Constructor
+import dev.rn2kmp.ir.callables.Flow
 import dev.rn2kmp.ir.callables.Property
 import dev.rn2kmp.ir.components.Component
 import dev.rn2kmp.ir.components.ComponentParameterBinding
@@ -125,6 +126,9 @@ sealed interface MethodTarget {
     data class Construct(val type: TypeDeclaration.ReferenceType, val constructor: Constructor) : MethodTarget
     data class Get(val property: Property, val owner: TypeDeclaration?) : MethodTarget
     data class Set(val property: Property, val owner: TypeDeclaration?) : MethodTarget
+
+    data class ObserveFlow(val flow: Flow, val owner: TypeDeclaration?, val emitter: CallbackEmitter) : MethodTarget
+    data object StopFlow : MethodTarget
 
     /** Releases a handle so its Kotlin object can be collected. */
     data object Release : MethodTarget
@@ -253,6 +257,14 @@ private class BindingsBuilder(private val registry: Registry) {
             owner != null && !owner.isExported && methods.none { (it.target as? MethodTarget.Get)?.property == property }
         }.forEach { addProperty(it, ownerDeclaration(it.owner)) }
 
+        registry.flows.forEach(::addFlow)
+        if (registry.flows.isNotEmpty()) {
+            methods += ModuleMethod(
+                "rn2kmpStopFlow", MethodTarget.StopFlow, listOf(BridgeParameter.Handle("subscriptionId")),
+                Type.Unit, false
+            )
+        }
+
         if (referenceTypes.isNotEmpty()) {
             methods += ModuleMethod(
                 name = "releaseHandle",
@@ -263,6 +275,10 @@ private class BindingsBuilder(private val registry: Registry) {
             )
         }
 
+        val emitterNames = emitters.groupBy { it.name }.filterValues { it.size > 1 }.keys
+        if (emitterNames.isNotEmpty()) {
+            throw BindingException("Duplicate TurboModule emitter names: ${emitterNames.joinToString()}")
+        }
         val names = methods.groupBy { it.name }.filterValues { it.size > 1 }.keys
         if (names.isNotEmpty()) throw BindingException("Duplicate TurboModule method names: ${names.joinToString()}")
 
@@ -362,6 +378,27 @@ private class BindingsBuilder(private val registry: Registry) {
     private fun instance(owner: TypeDeclaration): BridgeParameter.Instance {
         visitType(Type.Declared(owner.identity.id))
         return BridgeParameter.Instance("instance", owner)
+    }
+
+    private fun addFlow(flow: Flow) {
+        val callable = flow.callable
+        val owner = ownerDeclaration(callable.owner)
+        val name = "rn2kmpObserve" + callable.exportedName.replaceFirstChar { it.uppercaseChar() }
+        val emitter = CallbackEmitter(
+            "on" + name.replaceFirstChar { it.uppercaseChar() },
+            listOf(CallbackField("value", callable.returnType)),
+        )
+        visitType(callable.returnType)
+        emitters += emitter
+        val parameters = buildList {
+            add(BridgeParameter.Handle("subscriptionId"))
+            if (owner != null) add(instance(owner))
+            callable.parameters.forEachIndexed { index, parameter ->
+                // Internal labels cannot collide with the owner and subscription ID.
+                add(BridgeParameter.Value("value$index", parameter.kotlinName, parameter.type, false))
+            }
+        }
+        methods += ModuleMethod(name, MethodTarget.ObserveFlow(flow, owner, emitter), parameters, Type.Unit, false)
     }
 
     private fun addCall(callable: Callable, owner: TypeDeclaration?) {

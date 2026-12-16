@@ -1,7 +1,9 @@
 package dev.rn2kmp.backend.typescript
 
 import dev.rn2kmp.ir.backends.BackendConfiguration
+import dev.rn2kmp.ir.callables.Flow
 import dev.rn2kmp.ir.registry.Registry
+import dev.rn2kmp.ir.types.Type
 import kotlinx.serialization.json.Json
 import java.io.File
 import kotlin.test.Test
@@ -62,6 +64,26 @@ class TypeScriptBackendTest {
         assertContains(spec, "readonly onWithCallbacksOnValue: CodegenTypes.EventEmitter<OnWithCallbacksOnValueEvent>;")
         assertContains(spec, "releaseHandle(handle: string): boolean;")
         assertContains(spec, "TurboModuleRegistry.getEnforcing<Spec>('NativeKmp')")
+    }
+
+    @Test
+    fun `generates typed hooks with private native observation and cleanup`() {
+        val template = registry.functions.first().callable
+        val flows = listOf(
+            Flow(template.copy(exportedName = "current", parameters = emptyList()), isProperty = true),
+            Flow(template.copy(exportedName = "filtered", returnType = Type.Nullable(template.returnType)), isProperty = false),
+        )
+        val generated = TypeScriptBackend().generate(registry.copy(flows = flows), configuration)
+            .associate { it.relativePath to it.content }
+        val index = generated.getValue("src/index.ts")
+        val spec = generated.getValue("src/NativeKmp.ts")
+        assertContains(index, "function useCurrent(): ")
+        assertContains(index, "function useFiltered(...args: [")
+        assertContains(index, "const subscription = Native.onRn2kmpObserveFiltered")
+        assertContains(index, "event.callbackId === subscriptionId")
+        assertContains(index, "Native.rn2kmpStopFlow(subscriptionId)")
+        assertContains(index, "Object.is(value, b[index])")
+        assertContains(spec, "readonly onRn2kmpObserveFiltered: CodegenTypes.EventEmitter<")
     }
 
     @Test

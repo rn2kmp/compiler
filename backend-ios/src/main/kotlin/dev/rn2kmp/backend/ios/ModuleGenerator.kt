@@ -73,7 +73,8 @@ class ModuleGenerator : Backend<IosBackendConfiguration> {
         configuration: IosBackendConfiguration,
     ): String {
         val common = configuration.common
-        val writer = MethodWriter(bindings, conversions, common.moduleName, common.moduleClassName)
+        val hasFlows = bindings.module.methods.any { it.target is MethodTarget.ObserveFlow }
+        val writer = MethodWriter(bindings, conversions, common.moduleName, common.moduleClassName, hasFlows)
         return buildString {
             appendLine(OBJC_HEADER)
             appendLine("#import \"${common.moduleClassName}.h\"")
@@ -81,9 +82,30 @@ class ModuleGenerator : Backend<IosBackendConfiguration> {
             appendLine()
             appendLine("#pragma clang diagnostic ignored \"-Wgnu-statement-expression\"")
             appendLine()
-            appendLine("@implementation ${common.moduleClassName}")
+            val subscriptionsClass = conversions.names.className(Runtime.FLOWS, Runtime.PACKAGE)
+            if (hasFlows) {
+                appendLine("@implementation ${common.moduleClassName} {")
+                appendLine("  $subscriptionsClass *_flowSubscriptions;")
+                appendLine("}")
+            } else {
+                appendLine("@implementation ${common.moduleClassName}")
+            }
             appendLine()
             appendLine("RCT_EXPORT_MODULE(${common.moduleName})")
+            if (hasFlows) {
+                appendLine()
+                appendLine("- (instancetype)init")
+                appendLine("{")
+                appendLine("  self = [super init];")
+                appendLine("  if (self) _flowSubscriptions = [[$subscriptionsClass alloc] init];")
+                appendLine("  return self;")
+                appendLine("}")
+                appendLine()
+                appendLine("- (void)invalidate")
+                appendLine("{")
+                appendLine("  [_flowSubscriptions invalidate];")
+                appendLine("}")
+            }
             bindings.module.methods.forEach {
                 appendLine()
                 append(writer.method(it))
@@ -106,6 +128,7 @@ private class MethodWriter(
     private val conversions: IosConversions,
     private val moduleName: String,
     private val className: String,
+    private val hasFlows: Boolean,
 ) {
     private val names = conversions.names
 
@@ -137,6 +160,10 @@ private class MethodWriter(
             appendLine("    ${call(method, completion = completion(method))};")
             appendLine("  });")
         } else if (method.returnType == Type.Unit || method.returnType == Type.Nothing || method.target is MethodTarget.Set) {
+            if (hasFlows && method.target == MethodTarget.Release) {
+                appendLine("  [_flowSubscriptions releaseOwnerHandle:(NSString *)js0];")
+            }
+            if (method.target is MethodTarget.ObserveFlow) appendLine("  __weak $className *weakSelf = self;")
             appendLine("  ${call(method)};")
             appendLine("  return @YES;")
         } else {
@@ -212,7 +239,35 @@ private class MethodWriter(
             } ${names.setter(property.identity.kotlinName)}:${conversions.fromJs(value.type, "js$index")}]"
         }
 
+        is MethodTarget.ObserveFlow -> observeFlow(method, target)
+        MethodTarget.StopFlow -> "[_flowSubscriptions stopId:(NSString *)js0]"
         MethodTarget.Release -> "[${names.handles} removeHandle:(NSString *)js0]"
+    }
+
+    private fun observeFlow(method: ModuleMethod, target: MethodTarget.ObserveFlow): String {
+        val callable = target.flow.callable
+        val dispatchTarget = dispatch(
+            callable.owner,
+            callable.sourceFileName,
+            callable.identity.qualifiedName,
+            method,
+            target.owner,
+        )
+        val flow = if (target.flow.isProperty) {
+            "[$dispatchTarget ${names.getter(callable.identity.kotlinName)}]"
+        } else {
+            val arguments = method.parameters.mapIndexedNotNull { index, parameter -> argument(parameter, index) }
+            names.send(dispatchTarget, callable.identity.kotlinName, receiver(method), arguments)
+        }
+        val ownerHandleIndex = method.parameters.indexOfFirst { it is BridgeParameter.Instance }
+        val ownerHandle = if (ownerHandleIndex >= 0) "(NSString *)js$ownerHandleIndex" else "nil"
+        val field = target.emitter.fields.single()
+        val boxedValue = "(${conversions.type(field.type, boxed = true)})value"
+        val payload = conversions.toJs(field.type, boxedValue, boxed = true)
+        val emit = "emit" + target.emitter.name.replaceFirstChar { it.uppercase() }
+        return "[_flowSubscriptions observeId:(NSString *)js0 ownerHandle:$ownerHandle flow:$flow " +
+            "emit:^(id _Nullable value) { [weakSelf $emit:@{@\"callbackId\": js0, " +
+            "${field.name.objcString()}: rn2kmpOrNull($payload)}]; }]"
     }
 
     private fun unsupportedExtensionProperty(name: String) =

@@ -7,6 +7,9 @@ import dev.rn2kmp.ir.callables.*
 import dev.rn2kmp.ir.callables.Function
 import dev.rn2kmp.ir.components.Component
 import dev.rn2kmp.ir.registry.Registry
+import dev.rn2kmp.ir.types.CollectionKind
+import dev.rn2kmp.ir.types.PrimitiveKind
+import dev.rn2kmp.ir.types.Type
 import dev.rn2kmp.ir.types.TypeDeclaration
 
 internal class RegistryAnalyzer(private val logger: KSPLogger) {
@@ -15,6 +18,7 @@ internal class RegistryAnalyzer(private val logger: KSPLogger) {
     private val functions = mutableListOf<Callable>()
     private val constructors = mutableMapOf<String, MutableList<Constructor>>()
     private val properties = mutableListOf<Property>()
+    private val flows = mutableListOf<Flow>()
     private val components = mutableListOf<Component>()
     private val typeSources = mutableMapOf<String, KSClassDeclaration>()
     private val exportedTypeSources = mutableMapOf<String, KSClassDeclaration>()
@@ -102,6 +106,16 @@ internal class RegistryAnalyzer(private val logger: KSPLogger) {
                 }
             }
 
+            ExportAnnotation.FLOW -> {
+                if (symbol !is KSDeclaration) invalid(symbol, "ReactNativeFlow requires a property or function")
+                if (parent != null && (discover(parent) !is TypeDeclaration.ReferenceType ||
+                            parent.annotation(ExportAnnotation.CLASS) == null)
+                ) {
+                    invalid(symbol, "ReactNativeFlow members must belong to a reference type exported with ReactNativeClass")
+                }
+                flows += callables.flow(symbol, annotation)
+            }
+
             ExportAnnotation.COMPONENT -> {
                 if (symbol !is KSFunctionDeclaration || symbol.isConstructor()) {
                     invalid(symbol, "ReactNativeComponent requires a composable function")
@@ -156,6 +170,7 @@ internal class RegistryAnalyzer(private val logger: KSPLogger) {
                 owner == null || owner is TypeDeclaration.EnumType
             }.sortedBy { it.identity.id }.map(::Function),
             components = components.sortedBy { it.callable.identity.id },
+            flows = flows.sortedBy { it.callable.identity.id },
             types = declarations,
             properties = properties.filter {
                 val owner = types[it.owner.typeId()]
@@ -169,6 +184,28 @@ internal class RegistryAnalyzer(private val logger: KSPLogger) {
         is CallableOwner.Instance -> typeId
         is CallableOwner.Object -> typeId
         is CallableOwner.Companion -> typeId
+    }
+
+    private fun isFlowPayload(type: Type, visiting: MutableSet<String>): Boolean = when (type) {
+        is Type.Primitive -> type.kind != PrimitiveKind.CHAR
+        is Type.Nullable -> isFlowPayload(type.inner, visiting)
+        is Type.Collection -> when (type.kind) {
+            CollectionKind.MAP, CollectionKind.MUTABLE_MAP ->
+                type.arguments.firstOrNull() == Type.Primitive(PrimitiveKind.STRING) &&
+                        isFlowPayload(type.arguments[1], visiting)
+            else -> type.arguments.all { isFlowPayload(it, visiting) }
+        }
+        is Type.Declared -> {
+            val declaration = types[type.declarationId]
+            when {
+                declaration is TypeDeclaration.EnumType -> true
+                declaration !is TypeDeclaration.ValueType || type.arguments.isNotEmpty() -> false
+                !visiting.add(type.declarationId) -> true
+                else -> declaration.fields.all { isFlowPayload(it.type, visiting) }
+                    .also { visiting.remove(type.declarationId) }
+            }
+        }
+        else -> false
     }
 
     private fun validateNames() {
@@ -200,6 +237,15 @@ internal class RegistryAnalyzer(private val logger: KSPLogger) {
                 property.identity.id,
                 callables.declarations.getValue(property.identity.id)
             )
+        }
+        for ((flow) in flows) {
+            val source = callables.declarations.getValue(flow.identity.id)
+            val hook = "use" + flow.exportedName.replaceFirstChar { it.uppercaseChar() }
+            register(CallableOwner.TopLevel, hook, flow.identity.id, source)
+            if (!isFlowPayload(flow.returnType, mutableSetOf())) {
+                val message = "ReactNativeFlow requires a payload that crosses the bridge by value"
+                errors[source.location to message] = InvalidExposure(source, message)
+            }
         }
         for (type in types.values) {
             val id = type.identity.id

@@ -14,6 +14,6 @@ class AndroidBackend : Backend<AndroidBackendConfiguration> {
         addAll(BuildGradleKtsGenerator().generate(registry, configuration))
         addAll(ModuleGenerator().generate(registry, configuration))
         addAll(ComponentGenerator().generate(registry, configuration))
-        add(Runtime.file(FileDestination.KMP_ANDROID_MAIN))
+        add(Runtime.file(FileDestination.KMP_ANDROID_MAIN, includeFlows = registry.flows.isNotEmpty()))
     }
 }

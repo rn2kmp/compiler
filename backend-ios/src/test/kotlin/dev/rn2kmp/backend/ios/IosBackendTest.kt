@@ -2,7 +2,10 @@ package dev.rn2kmp.backend.ios
 
 import dev.rn2kmp.ir.backends.BackendConfiguration
 import dev.rn2kmp.ir.backends.FileDestination
+import dev.rn2kmp.ir.callables.Flow
 import dev.rn2kmp.ir.registry.Registry
+import dev.rn2kmp.ir.types.Type
+import dev.rn2kmp.ir.types.TypeDeclaration
 import kotlinx.serialization.json.Json
 import java.io.File
 import kotlin.test.Test
@@ -69,6 +72,48 @@ class IosBackendTest {
         assertContains(module, "[SharedGreeting_utilKt shout:((NSString *)js0) times:[(NSNumber *)js1 intValue]]")
         assertContains(module, "[SharedCounterCompanion.shared make]")
         assertContains(module, "[SharedRn2KmpHandles.shared removeHandle:(NSString *)js0]")
+    }
+
+    @Test
+    fun `observes top-level and member state and tears down subscriptions`() {
+        val fetchUser = registry.functions.first().callable
+        val increment = registry.types.filterIsInstance<TypeDeclaration.ReferenceType>()
+            .single { it.exportedName == "Counter" }.methods.single { it.exportedName == "increment" }
+        val currentUser = fetchUser.copy(
+            identity = fetchUser.identity.copy(
+                id = "currentUser",
+                kotlinName = "currentUser",
+                qualifiedName = "sample.currentUser",
+            ),
+            exportedName = "currentUser",
+            parameters = emptyList(),
+            returnType = Type.Nullable(fetchUser.returnType),
+            isSuspend = false,
+        )
+        val countBy = increment.copy(
+            identity = increment.identity.copy(
+                id = "countBy",
+                kotlinName = "countBy",
+                qualifiedName = "sample.Counter.countBy",
+            ),
+            exportedName = "countBy",
+        )
+        val files = IosBackend().generate(
+            registry.copy(flows = listOf(Flow(currentUser, isProperty = true), Flow(countBy, isProperty = false))),
+            configuration,
+        )
+        val module = files.single { it.relativePath == "ios/RCTNativeKmp.mm" }.content
+        val runtime = files.single { it.relativePath.endsWith("Rn2KmpRuntime.kt") }.content
+
+        assertContains(runtime, "class Rn2KmpFlowSubscriptions")
+        assertContains(module, "SharedRn2KmpFlowSubscriptions *_flowSubscriptions;")
+        assertContains(module, "ownerHandle:nil flow:[SharedGreeting_utilKt currentUser]")
+        assertContains(module, "emitOnRn2kmpObserveCurrentUser:@{@\"callbackId\": js0, @\"value\": rn2kmpOrNull(")
+        assertContains(module, "ownerHandle:(NSString *)js1 flow:[")
+        assertContains(module, "countByBy:[(NSNumber *)js2 intValue]]")
+        assertContains(module, "[_flowSubscriptions stopId:(NSString *)js0];")
+        assertContains(module, "[_flowSubscriptions releaseOwnerHandle:(NSString *)js0];")
+        assertContains(module, "[_flowSubscriptions invalidate];")
     }
 
     @Test

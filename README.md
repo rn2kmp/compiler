@@ -43,7 +43,7 @@ Kotlin sources ──► frontend-ksp ──► registry.json (IR) ──► bac
 
 | Module               | Role                                                                                                                             |
 |----------------------|----------------------------------------------------------------------------------------------------------------------------------|
-| `annotations`        | `@ReactNativeFunction`, `@ReactNativeProperty`, `@ReactNativeClass`, `@ReactNativeType`, `@ReactNativeComponent` (multiplatform) |
+| `annotations`        | `@ReactNativeFunction`, `@ReactNativeProperty`, `@ReactNativeClass`, `@ReactNativeType`, `@ReactNativeComponent`, `@ReactNativeFlow` (multiplatform) |
 | `frontend-ksp`       | KSP processor writing the registry                                                                                               |
 | `ir`                 | Registry model, backend API, shared binding model and generated Kotlin runtime                                                   |
 | `backend-typescript` | `package.json`, TurboModule spec, Fabric component specs, typed API (`src/types.ts`, `src/index.ts`)                             |
@@ -126,6 +126,12 @@ releases them.
 Every annotation takes an optional `name` to rename the export. Public names must match
 `[A-Za-z_$][A-Za-z0-9_$]*`. Top-level exports share a namespace, and member names are checked within their owner.
 Rename Kotlin overloads individually to export them together.
+
+### Observe Kotlin state in React Native
+
+Annotate a public read-only `StateFlow<T>` property or non-suspending function with `@ReactNativeFlow`. A property such as `count` generates `useCount()`. A function such as `pokemonState(id: Int)` generates `usePokemonState(id)`. A member such as `PokemonScreen.state` generates `usePokemonScreenState(screen)`, with the exported instance as the first argument. The hook returns `undefined` before its initial value, and Kotlin `null` arrives as JavaScript `null`.
+
+The hook observes the current value and updates while mounted. It starts a new subscription when arguments or the instance change. The caller still owns the instance handle and releases it when done.
 
 ### Registry boundaries
 

@@ -6,6 +6,7 @@ import dev.rn2kmp.ir.components.Component
 import dev.rn2kmp.ir.components.ComponentEvent
 import dev.rn2kmp.ir.components.ComponentParameterBinding
 import dev.rn2kmp.ir.components.ComponentProp
+import dev.rn2kmp.ir.types.PrimitiveKind
 import dev.rn2kmp.ir.types.Type
 import kotlinx.serialization.json.Json
 import java.security.MessageDigest
@@ -46,6 +47,67 @@ internal class CallableAnalyzer(private val types: TypeResolver) {
             isSuspend = Modifier.SUSPEND in declaration.modifiers,
             typeParameters = types.typeParameters(declaration.typeParameters, id, scope),
             sourceFileName = declaration.sourceFileName(),
+        )
+    }
+
+    fun flow(declaration: KSDeclaration, annotation: KSAnnotation): Flow {
+        declaration.requireAccessible()
+        val isProperty = declaration is KSPropertyDeclaration
+        val reference = when (declaration) {
+            is KSPropertyDeclaration -> {
+                if (declaration.isMutable || declaration.extensionReceiver != null ||
+                    declaration.getter?.modifiers?.isAccessibleAccessor() == false
+                ) invalid(declaration, "ReactNativeFlow requires a public read-only property without an extension receiver")
+                declaration.type
+            }
+            is KSFunctionDeclaration -> {
+                if (Modifier.SUSPEND in declaration.modifiers || declaration.extensionReceiver != null ||
+                    declaration.typeParameters.isNotEmpty()
+                ) invalid(declaration, "ReactNativeFlow requires a non-suspending function without type parameters or an extension receiver")
+                declaration.returnType ?: throw UnresolvedType(declaration, "Cannot resolve the ReactNativeFlow return type")
+            }
+            else -> invalid(declaration, "ReactNativeFlow requires a property or function")
+        }
+        val state = reference.resolve()
+        if (state.isError) throw UnresolvedType(declaration, "Cannot resolve the ReactNativeFlow return type")
+        if (state.declaration.qualifiedName?.asString() != "kotlinx.coroutines.flow.StateFlow" ||
+            state.nullability != Nullability.NOT_NULL
+        ) invalid(declaration, "ReactNativeFlow requires a non-null StateFlow<T>")
+        val argument = state.arguments.singleOrNull()?.type
+            ?: invalid(declaration, "ReactNativeFlow requires a concrete StateFlow payload type")
+        val payload = types.resolve(argument)
+        val parameters = (declaration as? KSFunctionDeclaration)?.parameters.orEmpty().map { parameter(it, emptyMap()) }
+        if (parameters.any { parameter ->
+                val type = parameter.type
+                val nullable = (type as? Type.Nullable)?.inner as? Type.Primitive
+                parameter.isVararg || (type !is Type.Primitive &&
+                        (nullable == null || nullable.kind == PrimitiveKind.CHAR))
+            }
+        ) invalid(declaration, "ReactNativeFlow parameters must be primitive values supported by the bridge")
+        if (payload == Type.Unit || payload == Type.Nothing || payload is Type.Function || payload is Type.TypeParameter) {
+            invalid(declaration, "ReactNativeFlow requires a payload that crosses the bridge by value")
+        }
+        val id = "flow:${declaration.qualifiedName()}:${digest(signature(parameters))}"
+        declarations[id] = declaration
+        val name = declaration.simpleName.asString()
+        val parent = declaration.parentDeclaration as? KSClassDeclaration
+        val ownerName = parent?.annotation(ExportAnnotation.CLASS)?.exportedName(parent.simpleName.asString(), parent)
+        val fallback = if (ownerName == null) name else {
+            ownerName.replaceFirstChar { it.lowercaseChar() } + name.replaceFirstChar { it.uppercaseChar() }
+        }
+        return Flow(
+            Callable(
+                identity = declaration.identity(id),
+                exportedName = annotation.exportedName(fallback, declaration),
+                owner = owner(declaration),
+                extensionReceiver = null,
+                parameters = parameters,
+                returnType = payload,
+                isSuspend = false,
+                typeParameters = emptyList(),
+                sourceFileName = declaration.sourceFileName(),
+            ),
+            isProperty,
         )
     }
 
