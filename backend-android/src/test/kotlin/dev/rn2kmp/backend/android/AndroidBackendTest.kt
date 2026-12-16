@@ -2,7 +2,11 @@ package dev.rn2kmp.backend.android
 
 import dev.rn2kmp.ir.backends.BackendConfiguration
 import dev.rn2kmp.ir.backends.FileDestination
+import dev.rn2kmp.ir.callables.Flow
 import dev.rn2kmp.ir.registry.Registry
+import dev.rn2kmp.ir.types.PrimitiveKind
+import dev.rn2kmp.ir.types.Type
+import dev.rn2kmp.ir.types.TypeDeclaration
 import kotlinx.serialization.json.Json
 import java.io.File
 import kotlin.test.Test
@@ -87,4 +91,55 @@ class AndroidBackendTest {
         assertContains(module, "import sample.shout as rn2kmpExtension0")
         assertContains(module, "emitOnWithCallbacksOnValue(")
     }
+
+    @Test
+    fun `observes top-level properties and member functions and cancels native collections`() {
+        val reset = registry.functions.single { it.callable.exportedName == "reset" }.callable
+        val counter = registry.types.filterIsInstance<TypeDeclaration.ReferenceType>()
+            .single { it.exportedName == "Counter" }
+        val load = counter.methods.single { it.exportedName == "load" }
+        val flows = listOf(
+            Flow(
+                reset.copy(
+                    identity = reset.identity.copy(
+                        id = "flow:sample.count",
+                        kotlinName = "currentCount",
+                        qualifiedName = "sample.currentCount",
+                    ),
+                    exportedName = "currentCount",
+                    returnType = Type.Primitive(PrimitiveKind.INT),
+                ),
+                isProperty = true,
+            ),
+            Flow(
+                load.copy(
+                    identity = load.identity.copy(
+                        id = "flow:sample.Counter.user",
+                        kotlinName = "userFlow",
+                        qualifiedName = "sample.Counter.userFlow",
+                    ),
+                    exportedName = "userFlow",
+                    isSuspend = false,
+                ),
+                isProperty = false,
+            ),
+        )
+
+        val generated = AndroidBackend().generate(registry.copy(flows = flows), configuration)
+        val module = generated.single { it.relativePath.endsWith("/NativeKmpModule.kt") }.content
+
+        assertContains(module, "flowSubscriptions.observe(subscriptionId!!, null, sample.currentCount)")
+        assertContains(module, "flowSubscriptions.observe(subscriptionId!!, instance, ")
+        assertContains(module, "Rn2KmpHandles.get(instance!!)")
+        assertContains(module, ".userFlow(id = (value0 as kotlin.String))")
+        assertContains(module, "rn2kmpToWritable(mapOf(\"callbackId\" to subscriptionId!!, \"value\" to ")
+        assertContains(module, "flowSubscriptions.stop(subscriptionId!!)")
+        assertContains(module, "flowSubscriptions.release(handle!!)")
+        assertContains(module, "flowSubscriptions.invalidate()")
+        assertContains(
+            generated.single { it.relativePath.endsWith("/Rn2KmpRuntime.kt") }.content,
+            "class Rn2KmpFlowSubscriptions",
+        )
+    }
+
 }

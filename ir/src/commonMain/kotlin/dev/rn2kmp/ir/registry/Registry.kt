@@ -1,5 +1,6 @@
 package dev.rn2kmp.ir.registry
 
+import dev.rn2kmp.ir.callables.Flow
 import dev.rn2kmp.ir.callables.Function
 import dev.rn2kmp.ir.callables.Property
 import dev.rn2kmp.ir.components.Component
@@ -12,4 +13,5 @@ data class Registry(
     val components: List<Component>,
     val types: List<TypeDeclaration>,
     val properties: List<Property>,
+    val flows: List<Flow> = emptyList(),
 )

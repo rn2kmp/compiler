@@ -18,7 +18,18 @@ class IndexGenerator : Backend<TypeScriptBackendConfiguration> {
         val types = TypeScriptTypes(bindings)
         val calls = CallWriter(bindings, types)
         val topLevel = bindings.module.methods.filter { it.ownerId() == null }
+        val flows = bindings.module.methods.filter { it.target is MethodTarget.ObserveFlow }
         val body = buildString {
+            if (flows.isNotEmpty()) {
+                appendLine()
+                appendLine("let nextFlowSubscription = 0;")
+                appendLine("const sameFlowInputs = (a: readonly unknown[], b: readonly unknown[]) =>")
+                appendLine("  a.length === b.length && a.every((value, index) => Object.is(value, b[index]));")
+                flows.forEach {
+                    appendLine()
+                    append(flowHook(types, it, it.target as MethodTarget.ObserveFlow))
+                }
+            }
             topLevel.forEach {
                 appendLine()
                 append(calls.function(it))
@@ -42,11 +53,13 @@ class IndexGenerator : Backend<TypeScriptBackendConfiguration> {
             exported.distinct().filter { Regex("(?<![\\w$.])${Regex.escape(it)}(?![\\w$])").containsMatchIn(body) }
         val content = buildString {
             appendLine(GENERATED_HEADER)
-            if (bindings.components.isNotEmpty()) {
+            if (bindings.components.isNotEmpty() || flows.isNotEmpty()) {
                 appendLine("import * as React from 'react';")
+            }
+            if (bindings.components.isNotEmpty()) {
                 appendLine("import type { ViewProps } from 'react-native';")
             }
-            if (topLevel.isNotEmpty()) appendLine("import Native from './${configuration.common.moduleName}';")
+            if (topLevel.isNotEmpty() || flows.isNotEmpty()) appendLine("import Native from './${configuration.common.moduleName}';")
             bindings.components.forEach {
                 appendLine("import ${it.specFileName()} from './${it.specFileName()}';")
             }
@@ -67,6 +80,59 @@ class IndexGenerator : Backend<TypeScriptBackendConfiguration> {
             )
         )
     }
+
+    private fun flowHook(types: TypeScriptTypes, method: ModuleMethod, target: MethodTarget.ObserveFlow) =
+        buildString {
+            val callable = target.flow.callable
+            val owner = target.owner
+            val args = callable.parameters.mapIndexed { index, parameter ->
+                "arg$index" to parameter.type
+            }
+            val parameters = callable.parameters.joinToString { "${safeName(it.exportedName)}: ${types.public(it.type)}" }
+            val signature = listOfNotNull(
+                owner?.let { "instance: ${it.exportedName}" },
+                if (args.isEmpty()) null else "...args: [$parameters]",
+            )
+            val dependencies = listOfNotNull(owner?.let { "handle" }) + args.map { it.first }
+            val nativeArguments = listOf("subscriptionId") + listOfNotNull(owner?.let { "handle" }) +
+                    args.map { (name, type) -> types.toNative(type, name) }
+            val hook = "use" + callable.exportedName.replaceFirstChar { it.uppercaseChar() }
+            val payload = types.public(callable.returnType)
+            appendLine("export function $hook(${signature.joinToString()}): $payload | undefined {")
+            if (owner != null) appendLine("  const handle = instance.handle;")
+            if (args.isNotEmpty()) appendLine("  const [${args.joinToString { it.first }}] = args;")
+            appendLine("  const inputs: readonly unknown[] = [${dependencies.joinToString()}];")
+            appendLine("  const [snapshot, setSnapshot] = React.useState<{inputs: typeof inputs, value?: $payload}>({inputs});")
+            appendLine("  const matches = sameFlowInputs(inputs, snapshot.inputs);")
+            appendLine("  if (!matches) setSnapshot({inputs});")
+            appendLine("  React.useEffect(() => {")
+            appendLine("    const subscriptionId = String(++nextFlowSubscription);")
+            appendLine("    const currentInputs: readonly unknown[] = [${dependencies.joinToString()}];")
+            appendLine("    let active = true;")
+            appendLine("    const subscription = Native.${target.emitter.name}(event => {")
+            appendLine("      if (active && event.callbackId === subscriptionId) {")
+            appendLine("        const value = ${types.fromNative(callable.returnType, "event.value")};")
+            appendLine("        setSnapshot(previous => active && sameFlowInputs(previous.inputs, currentInputs)")
+            appendLine("          ? {inputs: currentInputs, value}")
+            appendLine("          : previous);")
+            appendLine("      }")
+            appendLine("    });")
+            appendLine("    try {")
+            appendLine("      Native.${method.name}(${nativeArguments.joinToString()});")
+            appendLine("    } catch (error) {")
+            appendLine("      active = false;")
+            appendLine("      subscription.remove();")
+            appendLine("      throw error;")
+            appendLine("    }")
+            appendLine("    return () => {")
+            appendLine("      active = false;")
+            appendLine("      subscription.remove();")
+            appendLine("      Native.rn2kmpStopFlow(subscriptionId);")
+            appendLine("    };")
+            appendLine("  }, [${dependencies.joinToString()}]);")
+            appendLine("  return matches ? snapshot.value : undefined;")
+            appendLine("}")
+        }
 
     private fun component(bindings: Bindings, types: TypeScriptTypes, component: ComponentBinding) = buildString {
         val name = component.name

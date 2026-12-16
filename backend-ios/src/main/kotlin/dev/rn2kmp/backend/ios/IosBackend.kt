@@ -14,6 +14,6 @@ class IosBackend : Backend<IosBackendConfiguration> {
         addAll(PodspecGenerator().generate(registry, configuration))
         addAll(ModuleGenerator().generate(registry, configuration))
         addAll(ComponentGenerator().generate(registry, configuration))
-        add(Runtime.file(FileDestination.KMP_IOS_MAIN))
+        add(Runtime.file(FileDestination.KMP_IOS_MAIN, includeFlows = registry.flows.isNotEmpty()))
     }
 }

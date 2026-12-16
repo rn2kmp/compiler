@@ -219,6 +219,47 @@ class ProcessorTest {
     }
 
     @Test
+    fun `models StateFlow properties and functions with all parameters`() = withProject(
+        mapOf("Streams.kt" to api("""
+            import kotlinx.coroutines.flow.StateFlow
+            import kotlinx.coroutines.flow.MutableStateFlow
+
+            data class Item(val id: Int)
+
+            @ReactNativeFlow val count: StateFlow<Int> = MutableStateFlow(0)
+            @ReactNativeFlow fun idle(): StateFlow<Int> = count
+            @ReactNativeClass class Screen {
+                @ReactNativeFlow val state: StateFlow<Int> get() = count
+                @ReactNativeFlow("screenItem")
+                fun item(id: Int, locale: String, preview: Boolean): StateFlow<Item?> = MutableStateFlow(null)
+            }
+        """)),
+    ) {
+        val flows = run().read().flows.associateBy { it.callable.exportedName }
+        assertEquals(setOf("count", "idle", "screenItem", "screenState"), flows.keys)
+        assertTrue(flows.getValue("count").isProperty)
+        assertTrue(flows.getValue("idle").callable.parameters.isEmpty())
+        val member = flows.getValue("screenItem").callable
+        assertIs<CallableOwner.Instance>(member.owner)
+        assertIs<Type.Nullable>(member.returnType)
+        assertEquals(listOf("id", "locale", "preview"), member.parameters.map { it.kotlinName })
+    }
+
+    @Test
+    fun `diagnoses non StateFlow declarations`() = withProject(
+        mapOf("Streams.kt" to api("""
+            import kotlinx.coroutines.flow.Flow
+            import kotlinx.coroutines.flow.StateFlow
+            import kotlinx.coroutines.flow.MutableStateFlow
+
+            @ReactNativeFlow fun invalidFlow(): Flow<Int> = MutableStateFlow(0)
+        """)),
+    ) {
+        val result = run()
+        assertTrue(result.errors.any { "StateFlow<T>" in it })
+    }
+
+    @Test
     fun `diagnoses invalid exposures without writing a registry`() = withProject(
         mapOf(
             "Invalid.kt" to api(
@@ -375,7 +416,7 @@ class ProcessorTest {
                 modifiedSources = modified
                 removedSources = removed
                 sourceRoots = listOf(src)
-                libraries = listOf(Unit::class.java, ReactNativeFunction::class.java).map {
+                libraries = listOf(Unit::class.java, ReactNativeFunction::class.java, kotlinx.coroutines.flow.StateFlow::class.java).map {
                     File(it.protectionDomain.codeSource.location.toURI())
                 }
                 projectBaseDir = base

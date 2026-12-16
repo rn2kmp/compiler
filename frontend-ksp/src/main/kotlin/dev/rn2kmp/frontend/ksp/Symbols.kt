@@ -6,6 +6,7 @@ import dev.rn2kmp.ir.declarations.DeclarationIdentity
 
 internal enum class ExportAnnotation(simpleName: String) {
     FUNCTION("ReactNativeFunction"),
+    FLOW("ReactNativeFlow"),
     PROPERTY("ReactNativeProperty"),
     COMPONENT("ReactNativeComponent"),
     CLASS("ReactNativeClass"),

@@ -70,6 +70,15 @@ class ModuleGenerator : Backend<AndroidBackendConfiguration> {
             appendLine("class ${common.moduleName}Module(")
             appendLine("    context: ReactApplicationContext,")
             appendLine(") : ${common.moduleName}Spec(context) {")
+            if (bindings.registry.flows.isNotEmpty()) {
+                appendLine("    private val flowSubscriptions = ${Runtime.FLOWS}()")
+                appendLine()
+                appendLine("    override fun invalidate() {")
+                appendLine("        flowSubscriptions.invalidate()")
+                appendLine("        super.invalidate()")
+                appendLine("    }")
+                appendLine()
+            }
             appendLine("    override fun getName(): String = NAME")
             methods.forEach {
                 appendLine()
@@ -259,7 +268,30 @@ internal class CallWriter(private val bindings: Bindings, private val conversion
             access(target.property, method, target.owner, argument(value))
         }
 
-        MethodTarget.Release -> "${Runtime.HANDLES}.remove(handle!!)"
+        is MethodTarget.ObserveFlow -> observeFlow(method, target)
+        MethodTarget.StopFlow -> "flowSubscriptions.stop(${argument(method.parameters.single())})"
+        MethodTarget.Release -> buildString {
+            if (bindings.registry.flows.isNotEmpty()) append("flowSubscriptions.release(handle!!); ")
+            append("${Runtime.HANDLES}.remove(handle!!)")
+        }
+    }
+
+    private fun observeFlow(method: ModuleMethod, target: MethodTarget.ObserveFlow): String {
+        val callable = target.flow.callable
+        val id = argument(method.parameters.first())
+        val instance = method.parameters.filterIsInstance<BridgeParameter.Instance>().singleOrNull()
+        val handle = instance?.let { kotlin.name(it.name) } ?: "null"
+        val flow = if (target.flow.isProperty) {
+            val dispatch = dispatch(callable.owner, method, target.owner)
+            if (dispatch == null) kotlin.qualified(callable.identity.qualifiedName)
+            else "$dispatch.${kotlin.name(callable.identity.kotlinName)}"
+        } else {
+            invoke(callable, method, target.owner)
+        }
+        val payload = conversions.toJs(callable.returnType, "(flowValue as ${kotlin.type(callable.returnType)})")
+        val emit = "emit" + target.emitter.name.replaceFirstChar { it.uppercase() }
+        return "flowSubscriptions.observe($id, $handle, $flow) { flowValue -> " +
+                "$emit(rn2kmpToWritable(mapOf(\"callbackId\" to $id, \"value\" to $payload)) as WritableMap) }"
     }
 
     private fun invoke(callable: Callable, method: ModuleMethod, owner: TypeDeclaration?): String {

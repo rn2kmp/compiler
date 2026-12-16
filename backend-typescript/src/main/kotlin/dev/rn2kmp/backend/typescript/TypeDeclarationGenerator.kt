@@ -200,7 +200,7 @@ internal fun ModuleMethod.ownerId(): String? = when (val target = target) {
     is MethodTarget.Construct -> target.type.identity.id
     is MethodTarget.Get -> target.property.owner.typeId()
     is MethodTarget.Set -> target.property.owner.typeId()
-    MethodTarget.Release -> "release"
+    MethodTarget.Release, MethodTarget.StopFlow, is MethodTarget.ObserveFlow -> "internal"
 }
 
 private fun CallableOwner.typeId(): String? = when (this) {

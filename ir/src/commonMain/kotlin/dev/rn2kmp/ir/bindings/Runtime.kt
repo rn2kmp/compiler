@@ -16,7 +16,9 @@ object Runtime {
     const val HANDLES = "$PACKAGE.Rn2KmpHandles"
     const val UNSET = "$PACKAGE.Rn2KmpUnset"
 
-    fun file(destination: FileDestination) = GeneratedFile(
+    const val FLOWS = "$PACKAGE.Rn2KmpFlowSubscriptions"
+
+    fun file(destination: FileDestination, includeFlows: Boolean = false) = GeneratedFile(
         relativePath = "dev/rn2kmp/generated/Rn2KmpRuntime.kt",
         destination = destination,
         content = """
@@ -26,6 +28,7 @@ object Runtime {
             package $PACKAGE
 
             import kotlin.concurrent.atomics.AtomicInt
+            // FLOW_IMPORTS
 
             /**
              * Kotlin objects referenced from JavaScript by string handles.
@@ -64,6 +67,60 @@ object Runtime {
 
             /** Value of a component prop that React Native has not set yet. */
             object Rn2KmpUnset
-        """.trimIndent() + "\n",
+        """.trimIndent().replace("// FLOW_IMPORTS\n", if (includeFlows) FLOW_IMPORTS + "\n" else "") +
+            if (includeFlows) "\n\n" + FLOW_RUNTIME.trimIndent() + "\n" else "\n",
     )
+
+    private val FLOW_IMPORTS = """
+        import kotlinx.coroutines.CoroutineScope
+        import kotlinx.coroutines.CoroutineStart
+        import kotlinx.coroutines.Dispatchers
+        import kotlinx.coroutines.Job
+        import kotlinx.coroutines.SupervisorJob
+        import kotlinx.coroutines.cancel
+        import kotlinx.coroutines.flow.MutableStateFlow
+        import kotlinx.coroutines.flow.StateFlow
+        import kotlinx.coroutines.flow.getAndUpdate
+        import kotlinx.coroutines.launch
+    """.trimIndent()
+
+    private val FLOW_RUNTIME = """
+        /** Collections owned by a single native module instance. */
+        class Rn2KmpFlowSubscriptions {
+            private class Subscription(val owner: String?, val job: Job)
+
+            private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+            private val subscriptions = MutableStateFlow<Map<String, Subscription>>(emptyMap())
+
+            fun observe(id: String, ownerHandle: String?, flow: Any, emit: (Any?) -> Unit) {
+                val state = flow as StateFlow<*>
+                val job = scope.launch(start = CoroutineStart.LAZY) {
+                    state.collect { value ->
+                        if (subscriptions.value[id]?.job === coroutineContext[Job]) emit(value)
+                    }
+                }
+                val subscription = Subscription(ownerHandle, job)
+                subscriptions.getAndUpdate { it + (id to subscription) }[id]?.job?.cancel()
+                job.invokeOnCompletion {
+                    subscriptions.getAndUpdate { if (it[id] === subscription) it - id else it }
+                }
+                job.start()
+            }
+
+            fun stop(id: String) {
+                subscriptions.getAndUpdate { it - id }[id]?.job?.cancel()
+            }
+
+            fun release(ownerHandle: String) {
+                val previous = subscriptions.getAndUpdate { entries ->
+                    entries.filterValues { it.owner != ownerHandle }
+                }
+                previous.values.filter { it.owner == ownerHandle }.forEach { it.job.cancel() }
+            }
+
+            fun invalidate() {
+                scope.cancel()
+            }
+        }
+    """
 }
