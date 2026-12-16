@@ -33,4 +33,6 @@ dependencies {
     kover(projects.ir)
     kover(projects.frontendKsp)
     kover(projects.backendTypescript)
+    kover(projects.backendAndroid)
+    kover(projects.backendIos)
 }
