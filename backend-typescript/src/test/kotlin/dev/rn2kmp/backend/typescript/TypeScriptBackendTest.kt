@@ -44,11 +44,27 @@ class TypeScriptBackendTest {
                 "src/GreetingViewNativeComponent.ts",
                 "src/types.ts",
                 "src/index.ts",
+                "server/NativeKmp.ts",
+                "server/GreetingViewNativeComponent.ts",
+                "server/types.ts",
+                "server/index.ts",
                 "package.json",
                 ".gitignore",
             ),
             files.keys,
         )
+    }
+
+    @Test
+    fun `exposes native bindings to Node without evaluating React Native codegen`() {
+        val manifest = files.getValue("package.json").content
+        assertContains(manifest, "\"node\": \"./server/index.ts\"")
+        assertContains(manifest, "\"react-native\": \"./src/index.ts\"")
+        val adapter = files.getValue("server/NativeKmp.ts").content
+        assertContains(adapter, "sayHello: unavailable")
+        assertContains(adapter, "onWithCallbacksOnValue: () => ({ remove() {} })")
+        assertContains(files.getValue("server/GreetingViewNativeComponent.ts").content, "return null;")
+        assertEquals(files.getValue("src/index.ts").content, files.getValue("server/index.ts").content)
     }
 
     @Test
