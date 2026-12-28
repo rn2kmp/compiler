@@ -8,7 +8,7 @@ import dev.rn2kmp.ir.types.Type
 import kotlinx.serialization.json.JsonPrimitive
 
 internal class WebKotlinGenerator {
-    fun generate(registry: Registry): List<GeneratedFile> {
+    fun generate(registry: Registry, webResources: Boolean): List<GeneratedFile> {
         val bindings = Bindings.from(registry)
         val conversions = WireConversions(bindings)
         val invocation = KotlinInvocation(bindings, conversions, { name, _ -> name }) { name, payload ->
@@ -64,16 +64,16 @@ internal class WebKotlinGenerator {
             if (registry.flows.isNotEmpty()) appendLine("private val flowSubscriptions = Rn2KmpFlowSubscriptions()")
             appendLine(RUNTIME)
             appendLine(dispatch)
-            appendLine(mount(bindings, conversions))
+            appendLine(mount(bindings, conversions, webResources))
         }
         return listOf(
             GeneratedFile("dev/rn2kmp/generated/Rn2KmpWeb.kt", content, FileDestination.KMP_JS_MAIN),
             Runtime.file(FileDestination.KMP_JS_MAIN, includeFlows = registry.flows.isNotEmpty()),
             GeneratedFile("web/kotlin/bridge.d.mts", DECLARATIONS, FileDestination.REACT_NATIVE_PACKAGE),
-        )
+        ) + if (webResources && bindings.components.isNotEmpty()) RESOURCE_FILES else emptyList()
     }
 
-    private fun mount(bindings: Bindings, conversions: WireConversions) = buildString {
+    private fun mount(bindings: Bindings, conversions: WireConversions, webResources: Boolean) = buildString {
         val kotlin = conversions.kotlin
         if (bindings.components.isNotEmpty()) appendLine("@OptIn(ExperimentalComposeUiApi::class)")
         appendLine("@JsExport")
@@ -87,10 +87,12 @@ internal class WebKotlinGenerator {
             val callable = component.callable
             val function = kotlin.staticOwner(callable)?.let { "$it.${kotlin.name(callable.identity.kotlinName)}" }
                 ?: kotlin.qualified(callable.identity.qualifiedName)
-            appendLine("            $function(")
+            val indent = if (webResources) "                " else "            "
+            if (webResources) appendLine("            WithRn2kmpResources {")
+            appendLine("$indent$function(")
             for (prop in component.props) {
                 val value = "rn2kmpJsToWire(state.value.asDynamic()[${literal(prop.name)}])"
-                appendLine("                ${kotlin.name(prop.kotlinName)} = ${conversions.fromJs(prop.type, value)},")
+                appendLine("$indent    ${kotlin.name(prop.kotlinName)} = ${conversions.fromJs(prop.type, value)},")
             }
             for (event in component.events) {
                 val params = event.fields.indices.map { "p$it" }
@@ -98,10 +100,11 @@ internal class WebKotlinGenerator {
                     "rn2kmpWireToJs(${conversions.toJs(field.type, params[index])})"
                 }
                 val arrow = if (params.isEmpty()) "" else "${params.joinToString()} -> "
-                appendLine("                ${kotlin.name(event.kotlinName)} = { $arrow" +
+                appendLine("$indent    ${kotlin.name(event.kotlinName)} = { $arrow" +
                     "events[${literal(event.name)}](${args.joinToString()}); Unit },")
             }
-            appendLine("            )")
+            appendLine("$indent)")
+            if (webResources) appendLine("            }")
             appendLine("        }")
             appendLine("        val update: (dynamic) -> Unit = { state.value = it }")
             appendLine("        update")
@@ -124,6 +127,56 @@ internal class WebKotlinGenerator {
               events: Record<string, (...args: any[]) => void>,
             ): (props: Record<string, unknown>) => void;
         """.trimIndent() + "\n"
+
+        val RESOURCE_FILES = listOf(
+            GeneratedFile(
+                "dev/rn2kmp/generated/Rn2KmpWebResourceImports.kt",
+                """
+                    @file:JsModule("./rn2kmp-assets.mjs")
+                    package dev.rn2kmp.generated
+
+                    internal external fun rn2kmpResourceBytes(path: String): ByteArray?
+                    internal external fun rn2kmpResourceUrl(path: String): String?
+                """.trimIndent() + "\n",
+                FileDestination.KMP_JS_MAIN,
+            ),
+            GeneratedFile(
+                "dev/rn2kmp/generated/Rn2KmpWebResources.kt",
+                """
+                    @file:OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
+                    package dev.rn2kmp.generated
+
+                    import androidx.compose.runtime.Composable
+                    import androidx.compose.runtime.CompositionLocalProvider
+                    import androidx.compose.runtime.remember
+                    import org.jetbrains.compose.resources.LocalResourceReader
+                    import org.jetbrains.compose.resources.ResourceReader
+
+                    @Composable
+                    internal fun WithRn2kmpResources(content: @Composable () -> Unit) {
+                        val fallback = LocalResourceReader.current
+                        val reader = remember(fallback) { Rn2kmpResourceReader(fallback) }
+                        CompositionLocalProvider(LocalResourceReader provides reader, content = content)
+                    }
+
+                    private class Rn2kmpResourceReader(private val fallback: ResourceReader) : ResourceReader {
+                        override suspend fun read(path: String): ByteArray =
+                            rn2kmpResourceBytes(path)?.copyOf() ?: fallback.read(path)
+
+                        override suspend fun readPart(path: String, offset: Long, size: Long): ByteArray {
+                            val bytes = rn2kmpResourceBytes(path) ?: return fallback.readPart(path, offset, size)
+                            val start = offset.coerceIn(0L, bytes.size.toLong()).toInt()
+                            val end = start + size.coerceIn(0L, (bytes.size - start).toLong()).toInt()
+                            return bytes.copyOfRange(start, end)
+                        }
+
+                        override fun getUri(path: String): String =
+                            rn2kmpResourceUrl(path) ?: fallback.getUri(path)
+                    }
+                """.trimIndent() + "\n",
+                FileDestination.KMP_JS_MAIN,
+            ),
+        )
 
         val RUNTIME = """
             private var emitter: dynamic = null

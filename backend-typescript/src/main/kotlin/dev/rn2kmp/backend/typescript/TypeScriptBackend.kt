@@ -19,7 +19,7 @@ class TypeScriptBackend : Backend<TypeScriptBackendConfiguration> {
             addAll(TypeDeclarationGenerator().generate(registry, configuration.copy(web = true)).map {
                 it.copy(relativePath = "web/types.ts")
             })
-            addAll(WebKotlinGenerator().generate(registry))
+            addAll(WebKotlinGenerator().generate(registry, configuration.webResources))
         }
         addAll(PackageJsonGenerator().generate(registry, configuration))
     }
