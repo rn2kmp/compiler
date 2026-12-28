@@ -13,6 +13,13 @@ class IndexGenerator : Backend<TypeScriptBackendConfiguration> {
     override fun generate(
         registry: Registry,
         configuration: TypeScriptBackendConfiguration,
+    ): List<GeneratedFile> = index(registry, configuration, web = false)
+
+    internal fun generateWeb(registry: Registry, configuration: TypeScriptBackendConfiguration) =
+        index(registry, configuration, web = true)
+
+    private fun index(
+        registry: Registry, configuration: TypeScriptBackendConfiguration, web: Boolean,
     ): List<GeneratedFile> {
         val bindings = Bindings.from(registry)
         val types = TypeScriptTypes(bindings)
@@ -36,7 +43,7 @@ class IndexGenerator : Backend<TypeScriptBackendConfiguration> {
             }
             bindings.components.forEach {
                 appendLine()
-                append(component(bindings, types, it))
+                append(component(bindings, types, it, web))
             }
         }
         val exported = bindings.module.valueTypes.map { it.exportedName } +
@@ -57,10 +64,15 @@ class IndexGenerator : Backend<TypeScriptBackendConfiguration> {
                 appendLine("import * as React from 'react';")
             }
             if (bindings.components.isNotEmpty()) {
-                appendLine("import type { ViewProps } from 'react-native';")
+                if (web) {
+                    appendLine("import { mountComponent } from './${configuration.common.moduleName}';")
+                    appendLine("import { ComposeHost, type ViewProps } from './ComposeHost';")
+                } else {
+                    appendLine("import type { ViewProps } from 'react-native';")
+                }
             }
             if (topLevel.isNotEmpty() || flows.isNotEmpty()) appendLine("import Native from './${configuration.common.moduleName}';")
-            bindings.components.forEach {
+            if (!web) bindings.components.forEach {
                 appendLine("import ${it.specFileName()} from './${it.specFileName()}';")
             }
             if (used.isNotEmpty()) {
@@ -74,11 +86,11 @@ class IndexGenerator : Backend<TypeScriptBackendConfiguration> {
         }
         return listOf(
             GeneratedFile(
-                relativePath = "src/index.ts",
+                relativePath = if (web) "web/index.ts" else "src/index.ts",
                 content = content,
                 destination = FileDestination.REACT_NATIVE_PACKAGE,
             )
-        )
+        ) + if (web && bindings.components.isNotEmpty()) listOf(WEB_HOST, SKIKO_DECLARATION) else emptyList()
     }
 
     private fun flowHook(types: TypeScriptTypes, method: ModuleMethod, target: MethodTarget.ObserveFlow) =
@@ -134,7 +146,7 @@ class IndexGenerator : Backend<TypeScriptBackendConfiguration> {
             appendLine("}")
         }
 
-    private fun component(bindings: Bindings, types: TypeScriptTypes, component: ComponentBinding) = buildString {
+    private fun component(bindings: Bindings, types: TypeScriptTypes, component: ComponentBinding, web: Boolean) = buildString {
         val name = component.name
         appendLine("export interface ${name}Props extends ViewProps {")
         component.props.forEach { appendLine("  ${it.name}: ${types.public(it.type)};") }
@@ -146,6 +158,28 @@ class IndexGenerator : Backend<TypeScriptBackendConfiguration> {
         appendLine()
         appendLine("export function $name(props: ${name}Props): React.ReactElement {")
         val names = (component.props.map { it.name } + component.events.map { it.name })
+        if (web) {
+            appendLine("  const { style, testID } = props;")
+            appendLine("  return React.createElement(ComposeHost, {")
+            appendLine("    name: ${name.quoted()}, mount: mountComponent, style, testID,")
+            appendLine("    values: {")
+            component.props.forEach { prop ->
+                appendLine("      ${prop.name}: ${types.toNative(prop.type, "props.${prop.name}")},")
+            }
+            appendLine("    },")
+            appendLine("    events: {")
+            component.events.forEach { event ->
+                val args = event.fields.mapIndexed { i, field ->
+                    types.fromNative(field.type, "args[$i]")
+                }
+                appendLine("      ${event.name}: (...args: any[]) => props.${event.name}?.(${args.joinToString()}),")
+            }
+            appendLine("    },")
+            appendLine("  });")
+            appendLine("}")
+            return@buildString
+        }
+
         if (names.isEmpty()) {
             appendLine("  return React.createElement(${component.specFileName()}, props);")
             appendLine("}")

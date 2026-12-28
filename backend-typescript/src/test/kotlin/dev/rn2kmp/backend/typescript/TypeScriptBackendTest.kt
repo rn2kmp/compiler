@@ -98,6 +98,36 @@ class TypeScriptBackendTest {
     }
 
     @Test
+    fun `adds browser bindings without regenerating the native facade differently`() {
+        val generated = TypeScriptBackend().generate(registry, configuration.copy(web = true))
+            .associate { it.relativePath to it.content }
+        files.filterKeys { it.startsWith("src/") }.forEach { (path, file) ->
+            assertEquals(file.content, generated.getValue(path))
+        }
+        val manifest = generated.getValue("package.json")
+        assertContains(manifest, """"browser": "./web/index.ts"""")
+        assertContains(manifest, """"react-native": "./src/index.ts"""")
+        assertContains(generated.getValue("web/NativeKmp.ts"), "Kotlin.rn2kmpCall('sayHello', [to])")
+        assertContains(generated.getValue("web/index.ts"), "React.createElement(ComposeHost")
+        assertContains(generated.getValue("dev/rn2kmp/generated/Rn2KmpWeb.kt"), "ComposeViewport(viewportContainer = viewport)")
+    }
+
+    @Test
+    fun `dispatches flow observation and cleanup through Kotlin on the web`() {
+        val template = registry.functions.first().callable
+        val flows = listOf(Flow(template.copy(exportedName = "current", parameters = emptyList()), isProperty = true))
+        val generated = TypeScriptBackend().generate(registry.copy(flows = flows), configuration.copy(web = true))
+            .associate { it.relativePath to it.content }
+        val browser = generated.getValue("web/index.ts")
+        val kotlin = generated.getValue("dev/rn2kmp/generated/Rn2KmpWeb.kt")
+        assertContains(browser, "useCurrent()")
+        assertContains(browser, "Native.rn2kmpStopFlow(subscriptionId)")
+        assertContains(kotlin, "flowSubscriptions.observe(")
+        assertContains(kotlin, "flowSubscriptions.stop(")
+        assertContains(kotlin, """rn2kmpEmit("onRn2kmpObserveCurrent", """)
+    }
+
+    @Test
     fun `configures codegen from the configuration`() {
         val packageJson = files.getValue("package.json").content
         assertContains(packageJson, "\"javaPackageName\": \"me.nathanfallet.reactnativekmp\"")

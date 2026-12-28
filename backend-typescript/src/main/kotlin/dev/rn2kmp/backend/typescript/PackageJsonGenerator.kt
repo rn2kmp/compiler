@@ -25,8 +25,17 @@ class PackageJsonGenerator : Backend<TypeScriptBackendConfiguration> {
                     put("main", "src/index.ts")
                     put("react-native", "src/index.ts")
                     put("types", "src/index.ts")
+                    if (configuration.web) put("exports", buildJsonObject {
+                        put(".", buildJsonObject {
+                            put("browser", "./web/index.ts")
+                            put("react-native", "./src/index.ts")
+                            put("default", "./web/index.ts")
+                        })
+                        put("./package.json", "./package.json")
+                    })
                     put("files", buildJsonArray {
                         add("src")
+                        if (configuration.web) add("web")
                         add("android")
                         add("ios")
                         add("${common.podspecName}.podspec")
@@ -58,6 +67,9 @@ class PackageJsonGenerator : Backend<TypeScriptBackendConfiguration> {
                     put("peerDependencies", buildJsonObject {
                         put("react", "*")
                         put("react-native", ">=0.82.0")
+                    })
+                    if (configuration.web) put("peerDependenciesMeta", buildJsonObject {
+                        put("react-native", buildJsonObject { put("optional", true) })
                     })
                 }) + "\n",
                 destination = FileDestination.REACT_NATIVE_PACKAGE,

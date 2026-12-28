@@ -19,14 +19,26 @@ class TurboModuleGenerator : Backend<TypeScriptBackendConfiguration> {
     override fun generate(
         registry: Registry,
         configuration: TypeScriptBackendConfiguration,
+    ): List<GeneratedFile> = spec(registry, configuration, web = false)
+
+    internal fun generateWeb(registry: Registry, configuration: TypeScriptBackendConfiguration) =
+        spec(registry, configuration, web = true)
+
+    private fun spec(
+        registry: Registry, configuration: TypeScriptBackendConfiguration, web: Boolean,
     ): List<GeneratedFile> {
         val bindings = Bindings.from(registry)
         val types = TypeScriptTypes(bindings)
         val module = bindings.module
         val content = buildString {
             appendLine(GENERATED_HEADER)
-            appendLine("import type { CodegenTypes, TurboModule } from 'react-native';")
-            appendLine("import { TurboModuleRegistry } from 'react-native';")
+            if (web) {
+                appendLine("import * as Kotlin from './kotlin/bridge.mjs';")
+                appendLine("type Emitter<T> = (listener: (event: T) => void) => { remove(): void };")
+            } else {
+                appendLine("import type { CodegenTypes, TurboModule } from 'react-native';")
+                appendLine("import { TurboModuleRegistry } from 'react-native';")
+            }
             module.enums.forEach { enum ->
                 appendLine()
                 val entries = enum.entries.joinToString(" | ") { it.exportedName.quoted() }.ifEmpty { "never" }
@@ -46,18 +58,42 @@ class TurboModuleGenerator : Backend<TypeScriptBackendConfiguration> {
                 appendLine("};")
             }
             appendLine()
-            appendLine("export interface Spec extends TurboModule {")
+            appendLine(if (web) "export interface Spec {" else "export interface Spec extends TurboModule {")
             module.methods.forEach { appendLine("  ${signature(it, types)};") }
             module.emitters.forEach {
-                appendLine("  readonly ${it.name}: CodegenTypes.EventEmitter<${it.payloadName()}>;")
+                val emitter = if (web) "Emitter" else "CodegenTypes.EventEmitter"
+                appendLine("  readonly ${it.name}: $emitter<${it.payloadName()}>;")
             }
             appendLine("}")
             appendLine()
-            appendLine("export default TurboModuleRegistry.getEnforcing<Spec>(${configuration.common.moduleName.quoted()});")
+            if (web) {
+                appendLine("const listeners = new Map<string, Set<(event: any) => void>>();")
+                appendLine("Kotlin.rn2kmpSetEmitter((name: string, event: unknown) => {")
+                appendLine("  listeners.get(name)?.forEach(listener => listener(event));")
+                appendLine("});")
+                appendLine("const transport: Spec = {")
+                module.methods.forEach { method ->
+                    val args = method.parameters.joinToString { it.name }
+                    appendLine("  ${method.name}: ($args) => Kotlin.rn2kmpCall(${method.name.quoted()}, [$args]),")
+                }
+                module.emitters.forEach { emitter ->
+                    appendLine("  ${emitter.name}: listener => {")
+                    appendLine("    const current = listeners.get(${emitter.name.quoted()}) ?? new Set();")
+                    appendLine("    listeners.set(${emitter.name.quoted()}, current);")
+                    appendLine("    current.add(listener);")
+                    appendLine("    return { remove: () => { current.delete(listener); } };")
+                    appendLine("  },")
+                }
+                appendLine("};")
+                appendLine("export const mountComponent = Kotlin.rn2kmpMount;")
+                appendLine("export default transport;")
+            } else {
+                appendLine("export default TurboModuleRegistry.getEnforcing<Spec>(${configuration.common.moduleName.quoted()});")
+            }
         }
         return listOf(
             GeneratedFile(
-                relativePath = "src/${configuration.common.moduleName}.ts",
+                relativePath = "${if (web) "web" else "src"}/${configuration.common.moduleName}.ts",
                 content = content,
                 destination = FileDestination.REACT_NATIVE_PACKAGE,
             )
