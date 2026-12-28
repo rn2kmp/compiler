@@ -100,6 +100,14 @@ class WebPackageAssembler {
                         "rn2kmpAssets.then(files => loadSkikoWASM({ wasmBinary: files['skiko.wasm'] })).then("
                     )
             )
+            val skikoExports = kotlinFiles.resolve("js-skiko-reexport-symbols.mjs")
+            if (skikoExports.isFile) {
+                // Skiko registers browser globals on import, even before Compose mounts.
+                val sourceExports = skikoExports.readText()
+                skikoExports.writeText(
+                    sourceExports.replace(Regex("(?m)^window\\["), "if (typeof window !== 'undefined') window[")
+                )
+            }
             wasm.delete()
         }
         resources.deleteRecursively()

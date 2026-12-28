@@ -20,6 +20,11 @@ class WebPackageAssemblerTest {
             browser.resolve("main.mjs").writeText("// Kotlin linker entry")
             browser.resolve("skiko.mjs").writeText("const ready = loadSkikoWASM().then(x => x);")
             browser.resolve("skiko.wasm").writeBytes(byteArrayOf(1, 2, 3))
+            browser.resolve("js-skiko-reexport-symbols.mjs").writeText(
+                "import * as wasmApi from \"./skiko.mjs\";\n" +
+                    "window['GL'] = wasmApi.GL;\n" +
+                    "export const api = { awaitSkiko: wasmApi.awaitSkiko };\n"
+            )
             val image = browser.resolve("composeResources/sample/drawable/logo.xml")
             image.parentFile.mkdirs()
             image.writeText("<vector/>")
@@ -43,6 +48,9 @@ class WebPackageAssemblerTest {
             assertFalse(kotlinFiles.resolve("skiko.wasm").exists())
             assertFalse(kotlinFiles.resolve("composeResources").exists())
             assertContains(kotlinFiles.resolve("skiko.mjs").readText(), "loadSkikoWASM({ wasmBinary:")
+            val skikoExports = kotlinFiles.resolve("js-skiko-reexport-symbols.mjs").readText()
+            assertContains(skikoExports, "if (typeof window !== 'undefined') window['GL'] = wasmApi.GL;")
+            assertContains(skikoExports, "export const api = { awaitSkiko: wasmApi.awaitSkiko };")
             assertContains(kotlinFiles.resolve("bridge.mjs").readText(), "from \"./main.mjs\"")
             val manifest = output.resolve("package.json").readText()
             assertContains(manifest, "\"fflate\": \"0.8.2\"")

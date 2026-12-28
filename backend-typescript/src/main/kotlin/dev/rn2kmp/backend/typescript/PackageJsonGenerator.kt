@@ -25,17 +25,19 @@ class PackageJsonGenerator : Backend<TypeScriptBackendConfiguration> {
                     put("main", "src/index.ts")
                     put("react-native", "src/index.ts")
                     put("types", "src/index.ts")
-                    if (configuration.web) put("exports", buildJsonObject {
+                    put("exports", buildJsonObject {
                         put(".", buildJsonObject {
-                            put("browser", "./web/index.ts")
+                            if (configuration.web) put("browser", "./web/index.ts")
                             put("react-native", "./src/index.ts")
-                            put("default", "./web/index.ts")
+                            if (!configuration.web) put("node", "./server/index.ts")
+                            put("default", if (configuration.web) "./web/index.ts" else "./src/index.ts")
                         })
                         put("./package.json", "./package.json")
+                        if (!configuration.web) put("./*", "./*")
                     })
                     put("files", buildJsonArray {
                         add("src")
-                        if (configuration.web) add("web")
+                        add(if (configuration.web) "web" else "server")
                         add("android")
                         add("ios")
                         add("${common.podspecName}.podspec")
