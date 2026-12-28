@@ -4,4 +4,5 @@ import dev.rn2kmp.ir.backends.BackendConfiguration
 
 data class TypeScriptBackendConfiguration(
     val common: BackendConfiguration,
+    val web: Boolean = false,
 )

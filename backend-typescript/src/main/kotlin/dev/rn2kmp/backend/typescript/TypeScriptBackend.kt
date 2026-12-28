@@ -13,6 +13,14 @@ class TypeScriptBackend : Backend<TypeScriptBackendConfiguration> {
         addAll(ComponentGenerator().generate(registry, configuration))
         addAll(TypeDeclarationGenerator().generate(registry, configuration))
         addAll(IndexGenerator().generate(registry, configuration))
+        if (configuration.web) {
+            addAll(TurboModuleGenerator().generateWeb(registry, configuration))
+            addAll(IndexGenerator().generateWeb(registry, configuration))
+            addAll(TypeDeclarationGenerator().generate(registry, configuration.copy(web = true)).map {
+                it.copy(relativePath = "web/types.ts")
+            })
+            addAll(WebKotlinGenerator().generate(registry))
+        }
         addAll(PackageJsonGenerator().generate(registry, configuration))
     }
 }
