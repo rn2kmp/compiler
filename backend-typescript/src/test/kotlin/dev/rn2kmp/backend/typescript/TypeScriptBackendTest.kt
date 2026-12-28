@@ -128,6 +128,16 @@ class TypeScriptBackendTest {
     }
 
     @Test
+    fun `uses the packaged resource reader only for browser components with resources`() {
+        val generated = TypeScriptBackend().generate(registry, configuration.copy(web = true, webResources = true))
+            .associate { it.relativePath to it.content }
+        assertContains(generated.getValue("dev/rn2kmp/generated/Rn2KmpWeb.kt"), "WithRn2kmpResources {")
+        val reader = generated.getValue("dev/rn2kmp/generated/Rn2KmpWebResources.kt")
+        assertContains(reader, "LocalResourceReader provides reader")
+        assertContains(reader, "rn2kmpResourceBytes(path)?.copyOf()")
+    }
+
+    @Test
     fun `configures codegen from the configuration`() {
         val packageJson = files.getValue("package.json").content
         assertContains(packageJson, "\"javaPackageName\": \"me.nathanfallet.reactnativekmp\"")
